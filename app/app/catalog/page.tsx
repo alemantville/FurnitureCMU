@@ -6,10 +6,10 @@ import { CATALOG } from "@/lib/catalog"
 
 export const metadata: Metadata = {
   title: "Catalogue · Stoop",
-  description: "Ten example pieces of furniture, with a name, description, price and photo.",
+  description: "Every piece of furniture for sale on Stoop, with a name, description, price and photo.",
 }
 
-/** The furniture catalogue: the 10 pieces in lib/catalog.ts. */
+/** The furniture catalogue: every available piece (lib/catalog.ts, from data/listings.json). */
 export default function CatalogPage() {
   return (
     <Background type="screen" className="flex justify-center">

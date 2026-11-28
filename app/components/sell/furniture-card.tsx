@@ -1,9 +1,11 @@
+import { PhotoIcon } from "@heroicons/react/24/outline"
+
 import type { CatalogItem } from "@/lib/catalog"
 import { cn } from "@/lib/utils"
 
-/** "€180" */
+/** "€180", or "Free" for 0. */
 export function formatPrice(euros: number) {
-  return `€${euros}`
+  return euros === 0 ? "Free" : `€${euros}`
 }
 
 /**
@@ -22,14 +24,27 @@ export function FurnitureCard({
 }) {
   return (
     <article className={cn("flex flex-col overflow-hidden rounded-2xl bg-surface shadow-card", className)}>
-      {/* Plain img: the photos are local and already sized. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={item.image}
-        alt={item.name}
-        loading="lazy"
-        className={cn("w-full bg-tile object-cover", compact ? "aspect-[16/9]" : "aspect-[4/3]")}
-      />
+      {item.image ? (
+        // Plain img: the photos are local and already sized.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={item.image}
+          alt={item.name}
+          loading="lazy"
+          className={cn("w-full bg-tile object-cover", compact ? "aspect-[16/9]" : "aspect-[4/3]")}
+        />
+      ) : (
+        <div
+          role="img"
+          aria-label={`${item.name}: no photo yet`}
+          className={cn(
+            "flex w-full items-center justify-center bg-tile text-fg-tertiary",
+            compact ? "aspect-[16/9]" : "aspect-[4/3]"
+          )}
+        >
+          <PhotoIcon aria-hidden className="size-8" />
+        </div>
+      )}
       <div className="flex flex-col gap-1 p-4">
         <p className="type-caption text-fg-secondary">{item.category}</p>
         <div className="flex items-baseline justify-between gap-3">
@@ -37,7 +52,7 @@ export function FurnitureCard({
           <p className="type-h6 shrink-0 text-fg-primary">{formatPrice(item.price)}</p>
         </div>
         <p className="type-body-sm text-fg-secondary">{item.description}</p>
-        {compact ? null : (
+        {compact || !item.source ? null : (
           <a
             href={item.source}
             target="_blank"

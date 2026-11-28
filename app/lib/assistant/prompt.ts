@@ -4,7 +4,9 @@ import { CATALOG } from "@/lib/catalog"
 import { BUY_HREF, BUY_SLUG } from "./steps"
 
 /** The furniture for sale, for answering buyers (name, category, price). */
-const FOR_SALE = CATALOG.map((i) => `${i.name} (${i.category}, €${i.price})`).join("; ")
+const FOR_SALE = CATALOG.map(
+  (i) => `${i.name} (${i.category}, ${i.price === 0 ? "free" : `€${i.price}`})`
+).join("; ")
 
 /**
  * What each step of the sell flow is asking the seller, so the assistant
