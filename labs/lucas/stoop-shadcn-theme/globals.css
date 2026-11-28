@@ -1,0 +1,115 @@
+/* Stoop × shadcn/ui theme
+ * Made from the Stoop Design System's Figma variables (file "Stoop Design System", collection "Color", modes Light / Dark).
+ * Use with the closest shadcn preset:  pnpm dlx shadcn@latest init --preset b4NcQSEjY --template next
+ * Then replace the :root and .dark blocks in your globals.css with these, and add the @theme lines at the end.
+ * Each value notes the Stoop variable and hex it comes from. Values are in OKLCH, like shadcn's own.
+ */
+
+:root {
+  --radius: 1rem; /* radius/lg 16px → sm 12, md 14, lg 16, xl 20 (radius/xl) */
+  --background: oklch(0.933 0.005 247.9); /* bg/page #e6e9ec */
+  --foreground: oklch(0.239 0.014 267.0); /* text/primary #1c1f26 */
+  --card: oklch(1.000 0 0); /* bg/surface #ffffff */
+  --card-foreground: oklch(0.239 0.014 267.0); /* text/primary #1c1f26 */
+  --popover: oklch(1.000 0 0); /* bg/surface #ffffff */
+  --popover-foreground: oklch(0.239 0.014 267.0); /* text/primary #1c1f26 */
+  --primary: oklch(0.239 0.014 267.0); /* action/primary #1c1f26 */
+  --primary-foreground: oklch(1.000 0 0); /* text/on-ink #ffffff */
+  --secondary: oklch(0.972 0.005 258.3); /* bg/chip-hover #f4f6f9 */
+  --secondary-foreground: oklch(0.239 0.014 267.0); /* text/primary #1c1f26 */
+  --muted: oklch(0.944 0.008 253.9); /* bg/tile #e9edf2 */
+  --muted-foreground: oklch(0.507 0.030 266.4); /* text/secondary #5d6577 */
+  --accent: oklch(0.972 0.005 258.3); /* bg/chip-hover #f4f6f9 */
+  --accent-foreground: oklch(0.239 0.014 267.0); /* text/primary #1c1f26 */
+  --destructive: oklch(0.599 0.187 28.0); /* color/red/500 #d9443a */
+  --border: oklch(0.000 0 0 / 10%); /* border/default #0000001a */
+  --input: oklch(0.864 0.011 269.5); /* border/outline #cfd2da */
+  --ring: oklch(0.239 0.014 267.0); /* border/focus #1c1f26 */
+  --chart-1: oklch(0.568 0.183 300.5); /* color/purple/500 #8a55d0 */
+  --chart-2: oklch(0.577 0.151 254.3); /* color/blue/500 #2f7ad0 */
+  --chart-3: oklch(0.615 0.128 151.5); /* color/green/500 #3e9a5c */
+  --chart-4: oklch(0.720 0.147 76.4); /* color/amber/500 #d89614 */
+  --chart-5: oklch(0.599 0.187 28.0); /* color/red/500 #d9443a */
+  --sidebar: oklch(1.000 0 0); /* bg/surface #ffffff */
+  --sidebar-foreground: oklch(0.239 0.014 267.0); /* text/primary #1c1f26 */
+  --sidebar-primary: oklch(0.239 0.014 267.0); /* action/primary #1c1f26 */
+  --sidebar-primary-foreground: oklch(1.000 0 0); /* text/on-ink #ffffff */
+  --sidebar-accent: oklch(0.972 0.005 258.3); /* bg/chip-hover #f4f6f9 */
+  --sidebar-accent-foreground: oklch(0.239 0.014 267.0); /* text/primary #1c1f26 */
+  --sidebar-border: oklch(0.000 0 0 / 10%); /* border/default #0000001a */
+  --sidebar-ring: oklch(0.239 0.014 267.0); /* border/focus #1c1f26 */
+  /* Stoop extras: AI, checked, info, warning and error tags */
+  --ai: oklch(0.890 0.050 304.8); /* tag/ai/bg #e2d3f6 */
+  --ai-foreground: oklch(0.349 0.154 297.4); /* tag/ai/text #461b7e */
+  --success: oklch(0.928 0.064 144.4); /* tag/checked/bg #cef3cd */
+  --success-foreground: oklch(0.383 0.038 169.8); /* tag/checked/text #2e4a40 */
+  --info: oklch(0.925 0.030 251.3); /* tag/info/bg #d8e8fa */
+  --info-foreground: oklch(0.444 0.130 254.7); /* tag/info/text #145399 */
+  --warning: oklch(0.944 0.051 87.4); /* feedback/warning/bg #fbebc6 */
+  --warning-foreground: oklch(0.462 0.099 72.2); /* feedback/warning/text #7a4e00 */
+  --error: oklch(0.920 0.035 22.2); /* feedback/error/bg #fbdcda */
+  --error-foreground: oklch(0.426 0.148 28.7); /* feedback/error/text #8e1f18 */
+}
+
+.dark {
+  --background: oklch(0.191 0.011 268.1); /* bg/page #121419 */
+  --foreground: oklch(0.991 0.001 106.4); /* text/primary #fcfcfb */
+  --card: oklch(0.269 0.018 266.3); /* bg/surface #22262f */
+  --card-foreground: oklch(0.991 0.001 106.4); /* text/primary #fcfcfb */
+  --popover: oklch(0.269 0.018 266.3); /* bg/surface #22262f */
+  --popover-foreground: oklch(0.991 0.001 106.4); /* text/primary #fcfcfb */
+  --primary: oklch(0.991 0.001 106.4); /* action/primary #fcfcfb */
+  --primary-foreground: oklch(0.239 0.014 267.0); /* text/on-ink #1c1f26 */
+  --secondary: oklch(0.305 0.021 265.9); /* bg/chip-hover #2a2f3a */
+  --secondary-foreground: oklch(0.991 0.001 106.4); /* text/primary #fcfcfb */
+  --muted: oklch(0.305 0.021 265.9); /* bg/tile #2a2f3a */
+  --muted-foreground: oklch(0.864 0.011 269.5); /* text/secondary #cfd2da */
+  --accent: oklch(0.305 0.021 265.9); /* bg/chip-hover #2a2f3a */
+  --accent-foreground: oklch(0.991 0.001 106.4); /* text/primary #fcfcfb */
+  --destructive: oklch(0.599 0.187 28.0); /* color/red/500 #d9443a (same as light, so white text stays readable) */
+  --border: oklch(1.000 0 0 / 10%); /* border/default #ffffff1a */
+  --input: oklch(0.379 0.029 266.5); /* border/outline #3b4252 */
+  --ring: oklch(0.991 0.001 106.4); /* border/focus #fcfcfb */
+  --chart-1: oklch(0.769 0.107 303.4); /* color/purple/500 #c2a3ec */
+  --chart-2: oklch(0.806 0.079 253.4); /* color/blue/500 #9cc3f2 */
+  --chart-3: oklch(0.837 0.108 146.7); /* color/green/500 #9adda0 */
+  --chart-4: oklch(0.849 0.122 84.9); /* color/amber/500 #f2c76a */
+  --chart-5: oklch(0.787 0.098 24.2); /* color/red/500 #f2a19b */
+  --sidebar: oklch(0.269 0.018 266.3); /* bg/surface #22262f */
+  --sidebar-foreground: oklch(0.991 0.001 106.4); /* text/primary #fcfcfb */
+  --sidebar-primary: oklch(0.991 0.001 106.4); /* action/primary #fcfcfb */
+  --sidebar-primary-foreground: oklch(0.239 0.014 267.0); /* text/on-ink #1c1f26 */
+  --sidebar-accent: oklch(0.305 0.021 265.9); /* bg/chip-hover #2a2f3a */
+  --sidebar-accent-foreground: oklch(0.991 0.001 106.4); /* text/primary #fcfcfb */
+  --sidebar-border: oklch(1.000 0 0 / 10%); /* border/default #ffffff1a */
+  --sidebar-ring: oklch(0.991 0.001 106.4); /* border/focus #fcfcfb */
+  /* Stoop extras: AI, checked, info, warning and error tags */
+  --ai: oklch(0.259 0.106 295.7); /* tag/ai/bg #2a1250 */
+  --ai-foreground: oklch(0.769 0.107 303.4); /* tag/ai/text #c2a3ec */
+  --success: oklch(0.287 0.032 176.0); /* tag/checked/bg #18302a */
+  --success-foreground: oklch(0.837 0.108 146.7); /* tag/checked/text #9adda0 */
+  --info: oklch(0.284 0.073 255.0); /* tag/info/bg #0d2a4d */
+  --info-foreground: oklch(0.806 0.079 253.4); /* tag/info/text #9cc3f2 */
+  --warning: oklch(0.289 0.054 77.0); /* feedback/warning/bg #3a2706 */
+  --warning-foreground: oklch(0.849 0.122 84.9); /* feedback/warning/text #f2c76a */
+  --error: oklch(0.256 0.068 26.9); /* feedback/error/bg #3e1310 */
+  --error-foreground: oklch(0.787 0.098 24.2); /* feedback/error/text #f2a19b */
+}
+
+/* Font: Stoop uses Plus Jakarta Sans (font/family/sans). The creator doesn't offer it, so the preset uses Manrope.
+ * Load Plus Jakarta Sans (e.g. next/font/google) and point the font variables at it: */
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Stoop extras as Tailwind colours: bg-ai, text-ai-foreground, bg-success, … */
+  --color-ai: var(--ai);
+  --color-ai-foreground: var(--ai-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+}
