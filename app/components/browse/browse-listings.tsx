@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { PhotoIcon } from "@heroicons/react/24/outline"
 import { MapPinIcon } from "@heroicons/react/16/solid"
 
+import { ShareWithAI } from "@/components/browse/share-with-ai"
 import { Background, Chip, Pill, TopBar } from "@/components/stoop"
 import { formatPrice, type Listing } from "@/lib/listings"
 
@@ -46,6 +47,8 @@ export function BrowseListings({ listings }: { listings: Listing[] }) {
 
         <div className="flex flex-col gap-4 px-page pt-2">
           <h1 className="type-h1 text-fg-primary">For sale near you</h1>
+
+          <ShareWithAI />
 
           <div role="group" aria-label="Filter by category" className="-mx-page flex gap-2 overflow-x-auto px-page pb-1 [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden">
             {filters.map((f) => (
