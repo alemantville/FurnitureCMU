@@ -25,5 +25,6 @@ export { SheetSection, type SheetSectionProps } from "./sheet-section"
 export { BottomSheet, type BottomSheetProps } from "./bottom-sheet"
 export { SellerBox, type SellerBoxProps } from "./seller-box"
 export { PriceCollage, type PriceCollageProps } from "./price-collage"
+export { PhotoCarousel, type PhotoCarouselProps } from "./photo-carousel"
 
 export type { IconComponent } from "./types"

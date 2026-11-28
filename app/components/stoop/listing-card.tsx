@@ -5,6 +5,7 @@ import { MotionConfig, motion, stagger, type Variants } from "motion/react"
 import { cn } from "@/lib/utils"
 
 import { FieldRow, type FieldRowProps } from "./field-row"
+import { PhotoCarousel } from "./photo-carousel"
 import { Tag, type TagType } from "./tag"
 
 /** These HTML handlers clash with motion's own drag and animation events. */
@@ -18,6 +19,8 @@ export type ListingCardProps = Omit<React.ComponentProps<"article">, MotionClash
   photoCount?: React.ReactNode
   /** The item photo; without it the hero shows the empty photo frame. */
   photo?: string
+  /** All the seller's photos: when given, the hero becomes a swipeable carousel of them. */
+  photos?: string[]
   titleTag?: TagType
   priceTag?: TagType
   /** Pass `null` to hide the description Tag. */
@@ -77,6 +80,7 @@ export function ListingCard({
   description,
   photoCount,
   photo,
+  photos,
   titleTag = "ai",
   priceTag = "ai",
   descriptionTag = "ai",
@@ -97,6 +101,11 @@ export function ListingCard({
         animate="shown"
         {...props}
       >
+        {photos?.length ? (
+          <motion.div variants={row} className="relative h-52 w-full shrink-0 overflow-clip rounded-lg">
+            <PhotoCarousel photos={photos} alt={typeof title === "string" ? title : "Your item"} />
+          </motion.div>
+        ) : (
         <motion.div
           variants={row}
           className="relative h-32 w-full shrink-0 overflow-clip rounded-lg bg-tile"
@@ -113,6 +122,7 @@ export function ListingCard({
             </span>
           ) : null}
         </motion.div>
+        )}
 
         <motion.div variants={row} className="flex w-full flex-col items-start gap-1">
           <div className="flex w-full flex-wrap items-center gap-x-1.5">

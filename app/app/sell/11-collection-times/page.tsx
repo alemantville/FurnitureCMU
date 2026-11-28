@@ -27,7 +27,15 @@ export default function CollectionTimesScreen() {
   const everyDayHasASlot = Object.values(picked).every((slots) => slots.length > 0)
 
   return (
-    <ChatScreen backHref={sellHref(10)} placeholder="Type a reply">
+    <ChatScreen
+      backHref={sellHref(11)}
+      placeholder="Type a reply"
+      action={
+        <Button size="medium" disabled={!everyDayHasASlot} onClick={() => router.push(sellHref(13))}>
+          See preview
+        </Button>
+      }
+    >
       <YourReply showChange>Sat 21, Sun 22</YourReply>
       <AssistantMessage sub="Pick at least one slot per day.">
         Which times suit you on those days?
@@ -49,13 +57,6 @@ export default function CollectionTimesScreen() {
             </Choices>
           </div>
         ))}
-        <Button
-          size="medium"
-          disabled={!everyDayHasASlot}
-          onClick={() => router.push(sellHref(12))}
-        >
-          See preview
-        </Button>
       </div>
       <Choices>
         <Chip>Any time on those days</Chip>
