@@ -18,9 +18,20 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 })
 
+/** The site's public address: the Vercel production URL when deployed, else localhost. */
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000"
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Stoop",
-  description: "Stoop Design System components, built on shadcn/ui",
+  description:
+    "Stoop: buy, sell or donate second-hand furniture in Barcelona. Every item for sale is listed at /buy and /browse, and in plain Markdown for AI assistants at /llms.txt.",
+  // Tells AI assistants and other tools where the plain-text list of items for sale is.
+  alternates: {
+    types: { "text/markdown": "/llms.txt" },
+  },
 }
 
 export default function RootLayout({

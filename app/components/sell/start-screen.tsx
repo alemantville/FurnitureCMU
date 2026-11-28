@@ -1,22 +1,29 @@
 "use client"
 
-import { useRouter } from "next/navigation"
+import Link from "next/link"
 
 import { AssistantMessage, Chip } from "@/components/stoop"
 import { ChatScreen } from "@/components/sell/chat-screen"
 import { sellHref } from "@/components/sell/flow"
 import { BUY_HREF } from "@/lib/assistant/steps"
 
-/** 01 Start (Figma 21:957). The app's home: the chat opens here, with no back button. */
+/**
+ * 01 Start (Figma 21:957). The app's home: the chat opens here, with no back button.
+ * Sell and Buy are real links (not script-only buttons), so search engines and AI
+ * assistants reading the page can follow them to the items for sale.
+ */
 export function StartScreen() {
-  const router = useRouter()
   return (
     <ChatScreen
       placeholder="Or tell me what you need"
       suggestions={
         <>
-          <Chip onClick={() => router.push(sellHref(2))}>Sell an item</Chip>
-          <Chip onClick={() => router.push(BUY_HREF)}>Buy an item</Chip>
+          <Chip render={<Link href={sellHref(2)} />} nativeButton={false}>
+            Sell an item
+          </Chip>
+          <Chip render={<Link href={BUY_HREF} />} nativeButton={false}>
+            Buy an item
+          </Chip>
           <Chip>Donate an item</Chip>
         </>
       }
