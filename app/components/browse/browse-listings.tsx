@@ -88,12 +88,19 @@ export function BrowseListings({ listings }: { listings: Listing[] }) {
 function ListingTile({ listing }: { listing: Listing }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl bg-surface shadow-card">
-      <div
-        role="img"
-        aria-label={`Photo of ${listing.title} (placeholder)`}
-        className="relative flex aspect-[4/3] items-center justify-center bg-tile text-fg-tertiary"
-      >
-        <PhotoIcon aria-hidden className="size-7" />
+      <div className="relative flex aspect-[4/3] items-center justify-center bg-tile text-fg-tertiary">
+        {listing.image ? (
+          // Plain img: the photos are local and already sized.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={listing.image}
+            alt={listing.title}
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover"
+          />
+        ) : (
+          <PhotoIcon role="img" aria-label={`${listing.title}: no photo yet`} className="size-7" />
+        )}
         {listing.price === 0 ? (
           <span className="type-tag absolute top-2 left-2 rounded-full bg-tag-checked px-2 py-0.5 text-tag-checked-fg">
             Free

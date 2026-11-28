@@ -60,5 +60,9 @@ Steps nothing later depends on show a **Skip** chip, and typing "skip" works too
 
 ## Catalogue
 
-`/catalog` shows 10 example pieces from `lib/catalog.ts` (name, description, category, price, photo). Photos are in `public/catalog/`, all CC0 from the [WordPress Photo Directory](https://wordpress.org/photos/); each item links to its source.
+All furniture lives in one list, `data/listings.json` (made-up items: title, description, category, colour, condition, price, offers, neighbourhood, status, and a photo for some). It feeds `/buy`, `/catalog` and the assistant (through `lib/catalog.ts`), and `/browse`, `/api/listings`, `/llms.txt` (through `lib/listings.ts`). Edit the JSON to add or change pieces.
+
+`/catalog` shows every available piece. Photos are in `public/catalog/`, all CC0 from the [WordPress Photo Directory](https://wordpress.org/photos/); each item with a photo links to its source, and items without one show a placeholder.
+
+`/robots.txt` lets crawlers in and points AI assistants to `/llms.txt`, a read-only Markdown list of everything for sale.
 

@@ -1,9 +1,11 @@
 import rows from "@/data/listings.json"
 
 /**
- * Dummy listings database for prototyping (app/data/listings.json).
- * Read-only and in memory: edit the JSON to change the data. Every item is
- * made up; locations are neighbourhoods only, never addresses.
+ * The one furniture list for the whole app (app/data/listings.json): the
+ * items for sale on /browse, /buy, /catalog, /api/listings, /llms.txt and in
+ * the assistant. Read-only and in memory: edit the JSON to change the data.
+ * Every item is made up; locations are neighbourhoods only, never addresses.
+ * Items with a photo use the CC0 images in public/catalog/.
  */
 
 export type Condition = "Like new" | "Good" | "Fair"
@@ -25,6 +27,10 @@ export type Listing = {
   neighbourhood: string
   status: ListingStatus
   photoCount: number
+  /** Photo under public/, e.g. "/catalog/sofa-beige.jpg". Not every listing has one. */
+  image?: string
+  /** Where the photo comes from (all CC0, WordPress Photo Directory). */
+  imageSource?: string
   sellBy: SellBy
   /** ISO 8601. */
   listedAt: string
