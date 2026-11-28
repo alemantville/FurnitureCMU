@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letting go · your listing</title>
+<style>
+  :root { --ink: #24211d; --muted: #706a62; --line: #e8e3dc; --brand: #b4552d; --soft: #faf7f3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--soft); }
+  main { max-width: 420px; margin: 0 auto; padding: 24px 16px; }
+  .brand { font-weight: 700; color: var(--brand); letter-spacing: -0.3px; }
+  h1 { font-size: 22px; margin: 6px 0 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  /* The real photo of the item, with a calm placeholder if it can't load. */
+  .photo { position: relative; height: 200px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #e9dccb, #d8c3a5); display: grid; place-items: center; color: #7a6650; font-size: 14px; margin-bottom: 12px; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .photo img.ok { display: block; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .price { font-size: 28px; font-weight: 700; color: var(--brand); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .empty { border: 1.5px dashed #d9cfc3; background: #fdfbf8; color: var(--muted); text-align: center; padding: 18px 14px; border-radius: 12px; font-size: 14px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  button { width: 100%; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-weight: 600; color: #fff; background: var(--brand); margin-top: 10px; }
+  button:disabled { opacity: 0.6; }
+  /* The weather strip: a small, calm line of real weather for pickup day. */
+  .weather { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f6f2ec; }
+  .weather .icon { font-size: 22px; line-height: 1; }
+  .weather .big { font-weight: 700; }
+  /* The buyer questions: what a buyer actually asks before saying yes. */
+  .ask { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .ask:first-of-type { border-top: 0; }
+  .ask .q { font-weight: 600; }
+  .ask .a { color: var(--muted); font-size: 14px; }
+  .ask .tick { color: var(--brand); font-weight: 700; }
+
+  /* While the address is being checked: a soft, breathing line, no alarm. */
+  .checking { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px; border-radius: 10px; background: #f6f2ec; color: var(--muted); font-size: 14px; }
+  .checking .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); animation: breathe 1.4s ease-in-out infinite; flex: none; }
+  @keyframes breathe { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1); } }
+  /* When nothing is found: a calm note, not an error. */
+  .notfound { margin-top: 10px; padding: 12px; border-radius: 10px; background: #fdfbf8; border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .notfound strong { color: var(--ink); }
+
+  /* The chosen way of showing the place: one picture, big enough to read. */
+  .way { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
+  .way h3 { font-size: 14px; margin: 0 0 2px; }
+  .way .tag { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .way canvas { display: block; width: 100%; height: 180px; border-radius: 8px; background: #f3efe8; }
+  /* The real Mapbox map, same size as the sketch it replaces. Hidden until a token is set. */
+  .way .map { display: none; width: 100%; height: 180px; border-radius: 8px; overflow: hidden; background: #f3efe8; }
+  .way.has-map .map { display: block; }
+  .way.has-map canvas { display: none; }
+  .mapnote { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .way .caption { font-size: 13px; margin-top: 8px; }
+  .way .caption strong { display: block; font-size: 15px; }
+  .verdict { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f6f2ec; font-size: 14px; }
+  .verdict strong { color: var(--brand); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Letting go</div>
+  <h1>Your listing</h1>
+
+  <section class="card">
+    <div class="photo" id="photo">
+      <span>Photo of the armchair</span>
+      <img id="photoImg" alt="A light beige armchair with a wooden frame, seen from the front">
+    </div>
+    <div class="row"><strong>Armchair, good condition</strong><span class="price">€35</span></div>
+    <div class="muted">€80 new, 3 years old.</div>
+  </section>
+
+  <section class="card">
+    <label for="address">Where can buyers pick it up?</label>
+    <input id="address" placeholder="e.g. Rua de Arroios, Lisboa">
+    <button id="lookup" type="button">Use this address</button>
+    <div id="status"></div>
+    <div class="muted" style="margin-top:8px">You chose the pin: buyers see the street and door number. Your exact flat stays private.</div>
+  </section>
+
+  <section class="card">
+    <strong>What buyers will see</strong>
+    <div class="muted" style="margin-bottom:10px">Way B, the pin: an exact spot on the street, so nobody gets lost.</div>
+    <div class="way" id="wayB">
+      <h3>Way B · the pin</h3>
+      <div class="tag">an exact spot on the street</div>
+      <div class="map" id="mapB" role="img" aria-label="Map of the pickup spot"></div>
+      <canvas id="sketchB" width="400" height="260"></canvas>
+      <div class="mapnote" id="mapNote"></div>
+      <div class="caption" id="captionB"><strong>Rua de Arroios 42</strong>Door number, 2 km from you</div>
+    </div>
+    <div class="verdict">
+      <strong>You picked Way B.</strong> It is the easiest to find, so buyers arrive without messaging you.
+      The trade-off: anyone can stand outside the building, so only post it when you're ready for that.
+    </div>
+  </section>
+
+  <section class="card">
+    <strong>Pickup day weather</strong>
+    <div id="weather" class="empty">Weather not connected yet.</div>
+    <div class="muted" style="margin-top:8px">Real weather for the area, so buyers know if carrying a chair home means rain.</div>
+  </section>
+
+  <section class="card">
+    <strong>What a buyer asks before saying yes</strong>
+    <div id="questions"></div>
+    <div class="muted" style="margin-top:8px">Each question is answered from your listing, so nobody has to message you to find out.</div>
+  </section>
+</main>
+
+<!-- Your Mapbox token lives in config.js (ignored by git). Copy config.example.js to start. -->
+<script src="config.js" onerror="void 0"></script>
+<script>
+// Mapbox: a real map and a sharper address lookup. Needs a public token (pk.…) in config.js.
+// No token, or Mapbox fails? The page falls back to Nominatim, Photon and the sketch below.
+const MAPBOX_TOKEN = (window.LETTING_GO_CONFIG && window.LETTING_GO_CONFIG.mapboxToken || "").trim();
+const MAPBOX_GEOCODE = "https://api.mapbox.com/search/geocode/v6/forward";
+const MAPBOX_GL_VERSION = "v3.9.0";
+const MAPBOX_STYLE = "mapbox://styles/mapbox/light-v11";
+const MAP_ZOOM = 15;
+
+// Nominatim: turns a typed address into a neighbourhood, never shows the street.
+// Free, run by OpenStreetMap, no account needed. About one lookup a second is polite.
+const NOMINATIM = "https://nominatim.openstreetmap.org/search";
+
+// A second, friendlier address service, used only if Nominatim says no.
+const PHOTON = "https://photon.komoot.io/api/";
+
+// Open-Meteo: free weather, no account, no key. Works from the browser.
+const OPEN_METEO = "https://api.open-meteo.com/v1/forecast";
+
+// How far away the buyer is, in kilometres. Change this to see the dot move.
+const BUYER_DISTANCE_KM = 2;
+
+// A place to use if the address services are blocked, so the page still works.
+const FALLBACK_PLACE = { area: "Arroios", city: "Lisboa", point: { lat: 38.728, lon: -9.135 } };
+
+// The example photo of the item (a real armchair, from IKEA's public image link).
+const PHOTO_URL = "https://www.ikea.com/pt/en/images/products/ekenaeset-armchair-kilanda-light-beige__1179060_pe895831_s5.jpg?f=s";
+
+const addressInput = document.getElementById("address");
+const lookupButton = document.getElementById("lookup");
+const statusBox = document.getElementById("status");
+const weatherBox = document.getElementById("weather");
+const questionsBox = document.getElementById("questions");
+const sketchB = document.getElementById("sketchB");
+const captionB = document.getElementById("captionB");
+const photoImg = document.getElementById("photoImg");
+
+// Show the real photo when it loads; if it can't, the calm placeholder stays.
+photoImg.addEventListener("load", () => photoImg.classList.add("ok"));
+photoImg.addEventListener("error", () => photoImg.classList.remove("ok"));
+photoImg.src = PHOTO_URL;
+
+// The bits of an address we are happy to show buyers, best first.
+const AREA_KEYS = ["neighbourhood", "suburb", "quarter", "city_district", "town", "village", "city", "municipality"];
+
+function areaFrom(details) {
+  for (const key of AREA_KEYS) {
+    if (details[key]) return details[key];
+  }
+  return "";
+}
+
+// While the address is being checked: one calm line, and the button says what is happening.
+function showChecking() {
+  statusBox.innerHTML = `<div class="checking"><span class="dot"></span><span>Checking the area… this takes a moment.</span></div>`;
+  lookupButton.textContent = "Checking…";
+}
+
+// Nothing found: say it kindly, and offer the way forward.
+function showNotFound() {
+  statusBox.innerHTML = `
+    <div class="notfound">
+      <strong>We couldn't find that address.</strong><br>
+      No problem — try a street and a city, like “Rua de Arroios, Lisboa”. Or keep the example area for now.
+    </div>`;
+}
+
+function clearStatus() {
+  statusBox.innerHTML = "";
+  lookupButton.textContent = "Use this address";
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// Faint street lines, so a picture reads as a neighbourhood without being a real map.
+function drawStreets(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "#e6ded2";
+  ctx.lineWidth = 6;
+  for (let i = 1; i < 6; i++) {
+    ctx.beginPath(); ctx.moveTo(0, (h / 6) * i); ctx.lineTo(w, (h / 6) * i); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo((w / 6) * i, 0); ctx.lineTo((w / 6) * i, h); ctx.stroke();
+  }
+}
+
+// Way B: an exact pin on the street, with the door number. Easy to find — too easy.
+function drawPinWay() {
+  const ctx = sketchB.getContext("2d");
+  const w = sketchB.width, h = sketchB.height;
+  const cx = w / 2, cy = h / 2 + 20;
+  drawStreets(ctx, w, h);
+
+  // A pin shape: a circle with a point at the bottom.
+  ctx.beginPath();
+  ctx.arc(cx, cy - 26, 20, Math.PI * 0.15, Math.PI * 0.85, true);
+  ctx.lineTo(cx, cy + 6);
+  ctx.closePath();
+  ctx.fillStyle = "#b4552d";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy - 26, 7, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+
+  // The door number, right there for anyone to read.
+  ctx.fillStyle = "#24211d";
+  ctx.font = "600 18px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("nº 42", cx, cy + 34);
+}
+
+// ── Mapbox map ─────────────────────────────────────────────────────────────
+// Loaded only when there is a token. Any failure hides the map and shows the sketch again.
+const wayB = document.getElementById("wayB");
+const mapNote = document.getElementById("mapNote");
+let mapboxReady = null;   // a promise for the map library
+let map = null, marker = null;
+
+function loadMapbox() {
+  if (mapboxReady) return mapboxReady;
+  mapboxReady = new Promise((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = `https://api.mapbox.com/mapbox-gl-js/${MAPBOX_GL_VERSION}/mapbox-gl.css`;
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = `https://api.mapbox.com/mapbox-gl-js/${MAPBOX_GL_VERSION}/mapbox-gl.js`;
+    js.onload = () => window.mapboxgl ? resolve(window.mapboxgl) : reject(new Error("no mapboxgl"));
+    js.onerror = () => reject(new Error("Mapbox didn't load"));
+    document.head.appendChild(js);
+  });
+  return mapboxReady;
+}
+
+function backToSketch(why) {
+  wayB.classList.remove("has-map");
+  mapNote.textContent = why;
+  drawPinWay();
+}
+
+async function showMap(point) {
+  if (!MAPBOX_TOKEN || !point) return false;
+  try {
+    const mapboxgl = await loadMapbox();
+    mapboxgl.accessToken = MAPBOX_TOKEN;
+    const center = [point.lon, point.lat];
+    if (!map) {
+      wayB.classList.add("has-map");
+      map = new mapboxgl.Map({ container: "mapB", style: MAPBOX_STYLE, center, zoom: MAP_ZOOM, cooperativeGestures: true });
+      map.on("error", event => {
+        // 401 = wrong token, 403 = token not allowed on this address. Stay calm and show the sketch.
+        const status = event && event.error && event.error.status;
+        if (status === 401 || status === 403) backToSketch("The map isn't available right now, so here's a sketch.");
+      });
+      marker = new mapboxgl.Marker({ color: "#b4552d" }).setLngLat(center).addTo(map);
+    } else {
+      wayB.classList.add("has-map");
+      map.resize();
+      map.flyTo({ center, zoom: MAP_ZOOM, speed: 1.2 });
+      marker.setLngLat(center);
+    }
+    mapNote.textContent = "";
+    return true;
+  } catch (error) {
+    backToSketch("The map isn't available right now, so here's a sketch.");
+    return false;
+  }
+}
+
+// Show the place the chosen way (the pin), with the area name as a hint.
+// With a Mapbox token and a point, it's a real map; otherwise the sketch.
+async function showPin(area, city, point) {
+  const place = area && city && area !== city ? `${area} · ${city}` : (area || city);
+  captionB.innerHTML = `<strong>Rua de Arroios 42</strong>${escapeHtml(place)} · ${BUYER_DISTANCE_KM} km from you`;
+  if (await showMap(point)) return;
+  if (!MAPBOX_TOKEN) mapNote.textContent = "Sketch only: add a Mapbox token in config.js to see the real map.";
+  drawPinWay();
+}
+
+// Weather words for the little strip, from Open-Meteo's weather codes.
+function weatherWords(code) {
+  if (code === 0) return { icon: "☀️", words: "Clear" };
+  if (code <= 2) return { icon: "🌤️", words: "Mostly sunny" };
+  if (code === 3) return { icon: "☁️", words: "Cloudy" };
+  if (code <= 48) return { icon: "🌫️", words: "Foggy" };
+  if (code <= 57) return { icon: "🌦️", words: "Drizzle" };
+  if (code <= 67) return { icon: "🌧️", words: "Rain" };
+  if (code <= 77) return { icon: "🌨️", words: "Snow" };
+  if (code <= 82) return { icon: "🌧️", words: "Showers" };
+  if (code <= 86) return { icon: "🌨️", words: "Snow showers" };
+  return { icon: "⛈️", words: "Thunder" };
+}
+
+// Ask one service with a time limit. Returns null if it is slow or says no.
+async function askForPlace(url) {
+  const stopWaiting = new AbortController();
+  const timer = setTimeout(() => stopWaiting.abort(), 8000);
+  try {
+    const response = await fetch(url, { signal: stopWaiting.signal, headers: { "Accept": "application/json" } });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (error) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// First choice when there's a token: Mapbox geocoding. Only the area and a point are kept.
+async function findWithMapbox(typed) {
+  if (!MAPBOX_TOKEN) return null;
+  const url = `${MAPBOX_GEOCODE}?q=${encodeURIComponent(typed)}&limit=1&language=en&access_token=${encodeURIComponent(MAPBOX_TOKEN)}`;
+  const answer = await askForPlace(url);
+  const found = answer && answer.features && answer.features[0];
+  if (!found) return null;
+
+  const ctx = (found.properties && found.properties.context) || {};
+  const name = key => ctx[key] && ctx[key].name;
+  const area = name("neighborhood") || name("locality") || name("district") || name("place") || "";
+  const city = name("place") || name("district") || name("region") || "";
+  if (!area && !city) return null;
+  const coords = (found.properties && found.properties.coordinates) || {};
+  const point = { lat: Number(coords.latitude), lon: Number(coords.longitude) };
+  return { area, city, point: Number.isFinite(point.lat) ? point : null };
+}
+
+// Next choice (or first, with no token): Nominatim.
+async function findWithNominatim(typed) {
+  const url = `${NOMINATIM}?q=${encodeURIComponent(typed)}&format=jsonv2&limit=1&addressdetails=1`;
+  const places = await askForPlace(url);
+  if (!places || !places.length) return null;
+
+  const place = places[0];
+  const details = place.address || {};
+  const area = areaFrom(details);
+  const city = details.city || details.town || details.village || details.municipality || "";
+  if (!area && !city) return null;
+  const point = { lat: Number(place.lat), lon: Number(place.lon) };
+  return { area, city, point: Number.isFinite(point.lat) ? point : null };
+}
+
+// Second choice: Photon, which often answers when Nominatim is busy.
+async function findWithPhoton(typed) {
+  const url = `${PHOTON}?q=${encodeURIComponent(typed)}&limit=1&lang=en`;
+  const answer = await askForPlace(url);
+  const found = answer && answer.features && answer.features[0];
+  if (!found) return null;
+
+  const details = found.properties || {};
+  const area = details.district || details.locality || details.city || details.county || "";
+  const city = details.city || details.county || details.state || "";
+  if (!area && !city) return null;
+  const coords = found.geometry && found.geometry.coordinates;
+  const point = coords ? { lat: Number(coords[1]), lon: Number(coords[0]) } : null;
+  return { area, city, point: point && Number.isFinite(point.lat) ? point : null };
+}
+
+// Ask Open-Meteo for today's weather at the area. Calm fallback if it fails.
+async function showWeather(point) {
+  weatherBox.className = "empty";
+  weatherBox.textContent = "Checking the weather…";
+
+  const url = `${OPEN_METEO}?latitude=${point.lat}&longitude=${point.lon}`
+    + `&current=temperature_2m,precipitation,weather_code&timezone=auto`;
+
+  const answer = await askForPlace(url);
+  const now = answer && answer.current;
+  if (!now || typeof now.temperature_2m !== "number") {
+    weatherBox.className = "empty";
+    weatherBox.textContent = "Weather isn't available right now — buyers can still arrange a pickup.";
+    return null;
+  }
+
+  const { icon, words } = weatherWords(now.weather_code);
+  const rain = now.precipitation > 0 ? ` · ${now.precipitation} mm rain` : "";
+  weatherBox.className = "weather";
+  weatherBox.innerHTML = `
+    <span class="icon">${icon}</span>
+    <span><span class="big">${Math.round(now.temperature_2m)}°C</span> · ${words}${rain}</span>`;
+
+  return { icon, words, rain: now.precipitation > 0 };
+}
+
+// The questions a buyer asks, answered from the listing itself.
+function showBuyerQuestions(place, weather) {
+  const where = place.area && place.city && place.area !== place.city
+    ? `${place.area} · ${place.city}`
+    : (place.area || place.city);
+
+  const weatherAnswer = weather
+    ? `${weather.icon} ${weather.words}${weather.rain ? ", so bring a cover" : ", good for carrying it home"}`
+    : "Weather unknown — ask the seller on the day";
+
+  const questions = [
+    { q: "Where is it?", a: `Rua de Arroios 42, ${where}`, tick: true },
+    { q: "How far do I have to carry it?", a: `About ${BUYER_DISTANCE_KM} km from you`, tick: true },
+    { q: "Is it worth €35?", a: "€80 new, 3 years old — less than half price", tick: true },
+    { q: "Will it fit in my car?", a: "Armchair, one person can carry it", tick: true },
+    { q: "Can I pick it up dry?", a: weatherAnswer, tick: Boolean(weather) },
+    { q: "Can I find the door?", a: "Street and number shown, flat number kept private", tick: true },
+  ];
+
+  questionsBox.innerHTML = questions.map(item => `
+    <div class="ask">
+      <span class="tick">${item.tick ? "✓" : "·"}</span>
+      <span>
+        <span class="q">${escapeHtml(item.q)}</span><br>
+        <span class="a">${escapeHtml(item.a)}</span>
+      </span>
+    </div>`).join("");
+}
+
+async function lookUpAddress() {
+  const typed = addressInput.value.trim();
+  if (!typed) {
+    statusBox.innerHTML = `<div class="notfound">Type an address first, for example Rua de Arroios, Lisboa.</div>`;
+    return;
+  }
+
+  lookupButton.disabled = true;
+  showChecking();
+
+  try {
+    const found = (await findWithMapbox(typed)) || (await findWithNominatim(typed)) || (await findWithPhoton(typed));
+
+    if (!found) {
+      // Nothing found: stay calm, keep the example area, and say what to try.
+      showNotFound();
+      showPin(FALLBACK_PLACE.area, FALLBACK_PLACE.city, FALLBACK_PLACE.point);
+      const weather = await showWeather(FALLBACK_PLACE.point);
+      showBuyerQuestions(FALLBACK_PLACE, weather);
+      return;
+    }
+
+    clearStatus();
+    showPin(found.area, found.city, found.point);
+    const weather = await showWeather(found.point);
+    showBuyerQuestions(found, weather);
+  } finally {
+    lookupButton.disabled = false;
+    if (lookupButton.textContent === "Checking…") clearStatus();
+  }
+}
+
+lookupButton.addEventListener("click", lookUpAddress);
+addressInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") lookUpAddress();
+});
+
+// Before any address is typed, show the pin with the example area.
+showPin(FALLBACK_PLACE.area, FALLBACK_PLACE.city, FALLBACK_PLACE.point);
+showBuyerQuestions(FALLBACK_PLACE, null);
+</script>
+</body>
+</html>

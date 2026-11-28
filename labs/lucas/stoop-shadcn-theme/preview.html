@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoop shadcn preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="globals.css">
+<style>
+  /* A quick look at the theme on shadcn-shaped pieces. Not part of the theme itself. */
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; display: flex; flex-wrap: wrap; }
+  .pane { flex: 1 1 340px; padding: 24px 16px; background: var(--background); color: var(--foreground); min-height: 100vh; }
+  .card { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); padding: 16px; max-width: 360px; display: grid; gap: 12px; }
+  h2 { margin: 0; font-size: 18px; }
+  .muted { color: var(--muted-foreground); font-size: 14px; margin: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { border-radius: 999px; padding: 10px 16px; font: 600 14px/1 inherit; font-family: inherit; border: 1px solid transparent; }
+  .primary { background: var(--primary); color: var(--primary-foreground); }
+  .secondary { background: var(--secondary); color: var(--secondary-foreground); border-color: var(--border); }
+  .destructive { background: var(--destructive); color: #fff; }
+  .badge { border-radius: 999px; padding: 2px 8px; font: 600 12px/1.4 inherit; font-family: inherit; }
+  .ai { background: var(--ai); color: var(--ai-foreground); }
+  .success { background: var(--success); color: var(--success-foreground); }
+  .info { background: var(--info); color: var(--info-foreground); }
+  .warning { background: var(--warning); color: var(--warning-foreground); }
+  input { width: 100%; padding: 10px 12px; border-radius: calc(var(--radius) - 4px); border: 1px solid var(--input); background: var(--card); color: var(--foreground); font: inherit; outline: none; }
+  input:focus { box-shadow: 0 0 0 2px var(--ring); }
+  .tile { background: var(--muted); border-radius: calc(var(--radius) - 2px); height: 72px; }
+  .chart { display: flex; gap: 6px; align-items: flex-end; height: 48px; }
+  .chart span { flex: 1; border-radius: 6px 6px 0 0; }
+</style>
+</head>
+<body>
+  <section class="pane"><p class="muted" style="margin-bottom:12px">Light</p>
+    <div class="card" id="light-card">
+      <div class="tile"></div>
+      <div class="row"><h2>Oak armchair</h2><span class="badge ai">AI</span></div>
+      <p class="muted">Solid oak frame with linen cushions. A few light marks on the arms.</p>
+      <div class="row"><span class="badge success">Checked</span><span class="badge info">Only you see this</span><span class="badge warning">Above the usual range</span></div>
+      <input placeholder="Type a message…">
+      <div class="chart"><span style="height:60%;background:var(--chart-1)"></span><span style="height:90%;background:var(--chart-2)"></span><span style="height:45%;background:var(--chart-3)"></span><span style="height:75%;background:var(--chart-4)"></span><span style="height:30%;background:var(--chart-5)"></span></div>
+      <div class="row"><button class="btn primary">Looks good</button><button class="btn secondary">Change the price</button><button class="btn destructive">Delete</button></div>
+    </div>
+  </section>
+  <section class="pane dark"><p class="muted" style="margin-bottom:12px">Dark</p>
+    <div class="card">
+      <div class="tile"></div>
+      <div class="row"><h2>Oak armchair</h2><span class="badge ai">AI</span></div>
+      <p class="muted">Solid oak frame with linen cushions. A few light marks on the arms.</p>
+      <div class="row"><span class="badge success">Checked</span><span class="badge info">Only you see this</span><span class="badge warning">Above the usual range</span></div>
+      <input placeholder="Type a message…">
+      <div class="chart"><span style="height:60%;background:var(--chart-1)"></span><span style="height:90%;background:var(--chart-2)"></span><span style="height:45%;background:var(--chart-3)"></span><span style="height:75%;background:var(--chart-4)"></span><span style="height:30%;background:var(--chart-5)"></span></div>
+      <div class="row"><button class="btn primary">Looks good</button><button class="btn secondary">Change the price</button><button class="btn destructive">Delete</button></div>
+    </div>
+  </section>
+</body>
+</html>

@@ -9,6 +9,12 @@ export type SellScreen = {
   /** Figma frame node id */
   node: string
   note: { service: string; text: string }
+  /**
+   * When set, the seller can skip this step: the screen number it jumps to.
+   * Only steps nothing later depends on can be skipped, and a skip also
+   * passes over any step that needs this one's answer.
+   */
+  skipTo?: number
 }
 
 export const SELL_SCREENS: SellScreen[] = [
@@ -32,6 +38,7 @@ export const SELL_SCREENS: SellScreen[] = [
   },
   {
     slug: "03-is-this-it",
+    skipTo: 4,
     name: "Is this it?",
     node: "22:941",
     note: {
@@ -41,6 +48,7 @@ export const SELL_SCREENS: SellScreen[] = [
   },
   {
     slug: "04-any-damage",
+    skipTo: 6,
     name: "Any damage?",
     node: "22:1010",
     note: {
@@ -50,6 +58,7 @@ export const SELL_SCREENS: SellScreen[] = [
   },
   {
     slug: "05-back-of-the-chair",
+    skipTo: 6,
     name: "Back of the chair",
     node: "22:1067",
     note: {
@@ -68,11 +77,21 @@ export const SELL_SCREENS: SellScreen[] = [
   },
   {
     slug: "07-lowest-offer",
+    skipTo: 8,
     name: "Lowest offer",
     node: "22:1221",
     note: {
       service: "Supabase",
       text: "Stores the lowest offer privately on the server. An Edge Function accepts or declines offers, so the AI chat can never reveal it to buyers.",
+    },
+  },
+  {
+    slug: "location",
+    name: "Location",
+    node: "",
+    note: {
+      service: "Nominatim (OpenStreetMap)",
+      text: "Turns the seller's current location into a neighbourhood (e.g. Gràcia, Barcelona). Buyers see the area, never the street.",
     },
   },
   {
@@ -86,6 +105,7 @@ export const SELL_SCREENS: SellScreen[] = [
   },
   {
     slug: "09-sell-by",
+    skipTo: 11,
     name: "Sell by",
     node: "22:1428",
     note: {
@@ -95,6 +115,7 @@ export const SELL_SCREENS: SellScreen[] = [
   },
   {
     slug: "10-collection-days",
+    skipTo: 13,
     name: "Collection days",
     node: "22:1483",
     note: {
@@ -104,6 +125,7 @@ export const SELL_SCREENS: SellScreen[] = [
   },
   {
     slug: "11-collection-times",
+    skipTo: 13,
     name: "Collection times",
     node: "22:1590",
     note: {
