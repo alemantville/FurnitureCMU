@@ -26,6 +26,7 @@ export function StartScreen() {
         <>
           <Chip onClick={() => router.push(sellHref(2))}>Sell an item</Chip>
           <Chip>Donate an item</Chip>
+          <Chip onClick={() => router.push("/browse")}>See items for sale</Chip>
         </>
       }
     >
