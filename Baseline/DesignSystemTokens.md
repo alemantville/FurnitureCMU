@@ -2,94 +2,107 @@
 
 ## 🧭 How to Read This File (Explanation for LLMs)
 
-This file documents the **Figma variables, styles and components** of the product's design system: colors, typography, spacing and ready-made components. The Figma file is the source of truth; this file explains what each variable and component is for. It is enforced strictly.
+This file documents the **Figma variables, styles and components** of **Stoop Design System 2.0**: colours, typography, spacing and ready-made components. The Figma file is the source of truth; this file explains what each variable and component is for. It is enforced strictly.
 
-- **Figma file**: [Design System](https://www.figma.com/design/1UcV9Q72u1nnwHBD1vYlEZ/Design-System). Foundations pages (`↳ Typography`, `↳ Colors`, `↳ Effects`, `↳ Icons`, `↳ Grids`, `↳ Spacing and Radius`), then `❖ BASE COMPONENTS`, then `❖ ELEMENT COMPONENTS`. Every page has a doc sheet with an "Example of use".
-- **Source**: the C2:05 final POC (`Baseline/C2-05/POC/POC-final.html`). Notes like "(POC --ink)" name the CSS variable a token replaces.
+- **Figma file**: [Stoop Design System 2.0](https://www.figma.com/design/YJbFzMLLxuJCpdracUCJ2Q/Stoop-Design-System-2.0). It replaces the 1.0 file ([Design System](https://www.figma.com/design/1UcV9Q72u1nnwHBD1vYlEZ/Design-System)), which is kept for history only.
+- **Screens**: [Stoop Screens 2.0](https://www.figma.com/design/EsFnoSZdWbQBea9Gtfe7oL) (the sell flow is section `4:909`). They are built from this system and are the visual ground truth for the app.
+- **Code**: the Next.js app in `app/`. Tokens live in `app/app/globals.css`, components in `app/components/stoop/`, and the live showcase at `/designsystem`. Each code component names its Figma node in its doc comment.
+- **Look and feel**: warm and calm. Warm off-white page, ink-brown text, one terracotta accent, pastel tiles behind photos and illustrations, Inter throughout, and **Boxie**, the assistant, shown by a four-dot mark.
 
 **How an LLM should use this file**
 
 1. Treat the variables in sections 1 and 2 and the components in section 3 as the **only allowed styling vocabulary**.
 2. The `ui-design` skill styles screens by binding these variables and using these components; the `ds-linter` subagent checks every screen against them.
-3. **Token binding**: every fill, stroke, text style, spacing value and radius in a screen is bound to a variable or style in sections 1 and 2, and every button, card, input and badge is an instance of a section 3 component.
+3. **Token binding**: every fill, stroke, text style, spacing value and radius in a screen is bound to a variable or style in sections 1 and 2, and every button, chip, tag, card, input and message is an instance of a section 3 component.
 4. The guardrails in section 4 override any other interpretation of this file.
 
 **Variable collections and modes**
 
 | Collection | Modes | What it holds | Pick it directly? |
 | --- | --- | --- | --- |
-| `Primitives` | Value | Raw palette (`color/gray/900`…), `spacing/*`, `radius/*`, `font/*` | Only `spacing/*` and `radius/*`. Colours and fonts are hidden: use semantic tokens. |
+| `Primitives` | Value | Raw palette, `spacing/*`, `radius/*`, `font/*` | Only `spacing/*` and `radius/*`. Colours and fonts are hidden: use semantic tokens. |
 | `Color` | **Light / Dark** | Semantic colours (section 1) | Yes |
 | `Responsive` | **Mobile / Desktop** | Type sizes, line heights and `layout/*` (section 2) | Through text styles and `layout/*` |
 
 A screen frame sets two modes: **Color** (Light or Dark) and **Responsive** (Mobile for the 390 phone, Desktop for 1440). Everything inside follows. Never style a node differently per mode by hand.
 
+**Naming in code**: a Figma variable becomes a CSS variable by swapping `/` for `-` (`text/primary` → `--text-primary`, `bg/tile/sky` → `--bg-tile-sky`). Tailwind class names are in the last column of each table.
+
 ---
 
 ## 1. Color Variables
 
-Values are shown as primitive → hex. Light mode is the POC; Dark mode was designed for this system.
+Values are Light / Dark.
 
 ### 1.1 Text (`TEXT_FILL` only)
 
-| Token Name | Figma Variable | Value (Light / Dark) | Usage / Boundary |
-| --- | --- | --- | --- |
-| **Text Primary** | `text/primary` | gray/900 `#1C1F26` / gray/25 `#FCFCFB` | Headings, body, primary labels, latest assistant message |
-| **Text Secondary** | `text/secondary` | gray/600 `#5D6577` / gray/300 `#CFD2DA` | Earlier assistant messages, field labels, hints |
-| **Text Tertiary** | `text/tertiary` | gray/500 `#6E7585` / gray/400 `#9AA0AD` | Placeholders only |
-| **Text Note** | `text/note` | gray/700 `#3B4252` / gray/300 `#CFD2DA` | Sub-line under the latest assistant message |
-| **Text Link** | `text/link` | gray/600 `#5D6577` / gray/300 `#CFD2DA` | Link button ("Change") |
-| **Text On Ink** | `text/on-ink` | white `#FFFFFF` / gray/900 `#1C1F26` | Text and icons on `action/primary` (Primary button, selected chip) |
-| **Text On Photo** | `text/on-photo` | white / white | Text on photos and `glass/dark`. Same in both modes |
-| **Text Disabled** | `text/disabled` | gray/400 `#9AA0AD` / gray/600 `#5D6577` | Disabled labels (exempt from contrast rules) |
+| Token | Figma Variable | Value (Light / Dark) | Tailwind | Usage / Boundary |
+| --- | --- | --- | --- | --- |
+| **Primary** | `text/primary` | `#2A211B` / `#F4EDE4` | `text-fg-primary` | Headings, body, latest Boxie message |
+| **Secondary** | `text/secondary` | `#6F6359` / `#A89B8E` | `text-fg-secondary` | Earlier Boxie messages, sub-lines, hints, overlines |
+| **Tertiary** | `text/tertiary` | `#8E8074` / `#A89B8E` | `text-fg-tertiary` | Placeholders, inactive tabs, the quiet second half of a two-tone heading ("Good finds, *near you.*") |
+| **Accent** | `text/accent` | `#C4552E` / `#E2774E` | `text-fg-accent` | Terracotta: the Sell icon, the active-tab dot. Never body text |
+| **On ink** | `text/on-ink` | `#FFFFFF` / `#141110` | `text-fg-on-ink` | Text and icons on `action/primary` and `bg/inverse` |
+| **On tile** | `text/on-tile` | `#2A211B` / `#2A211B` | `text-fg-on-tile` | Text on pastel tiles, tags and selected chips. Same in both modes |
+| **On photo** | `text/on-photo` | white / white | `text-fg-on-photo` | Text on photos and `glass/dark` |
+| **Disabled** | `text/disabled` | `#A89B8E` / `#4A3F36` | `text-fg-disabled` | Disabled labels (exempt from contrast rules) |
 
 ### 1.2 Backgrounds (fills)
 
-| Token Name | Figma Variable | Value (Light / Dark) | Usage / Boundary |
-| --- | --- | --- | --- |
-| **Page** | `bg/page` | gray/200 `#E6E9EC` / gray/950 `#121419` | Screen background behind everything |
-| **Surface** | `bg/surface` | white / gray/850 `#22262F` | Cards, sheets, listing card |
-| **Bubble** | `bg/bubble` | gray/25 `#FCFCFB` / gray/800 `#2A2F3A` | "Your reply" bubbles |
-| **Chip** | `bg/chip` | white / gray/850 | Unselected chips, Secondary button |
-| **Chip Hover** | `bg/chip-hover` | gray/50 `#F4F6F9` / gray/800 | Hover on chips and Secondary button |
-| **Chip Soft** | `bg/chip-soft` | mist/100 `#F1F0F2` / gray/800 | Soft chip (the secondary way out) |
-| **Plus** | `bg/plus` | gray/100 `#F1F4F8` / gray/800 | Attach icon button, add-photo tile |
-| **Tile** | `bg/tile` | gray/150 `#E9EDF2` / gray/800 | Photo placeholders, hero area |
-| **Disabled** | `bg/disabled` | gray/200 `#E6E9EC` / gray/800 | Disabled Secondary button |
-| **Ground** | `bg/ground-top` · `-mid` · `-end` | white · mist/200 · mist/50 / gray/950 · gray/900 · gray/950 | Phone background gradient stops (0% · 45% · 100%) |
-| **Ground glow** | `bg/ground-glow-1` · `-2` | mist/400 · mist/300 / gray/850 | Soft radial glows on the ground |
-| **Ground glow fade** | `bg/ground-glow-1-fade` · `-2-fade` | the glow colour at 0% / gray/850 at 0% | Transparent end of each glow. Gradients only (hidden from pickers) |
+| Token | Figma Variable | Value (Light / Dark) | Tailwind | Usage / Boundary |
+| --- | --- | --- | --- | --- |
+| **Page** | `bg/page` | `#FFFFFF` / `#141110` | `bg-page` | Screen background |
+| **Surface** | `bg/surface` | `#F6F3EF` / `#201A17` | `bg-surface` | Cards, detail tiles, Soft buttons, the Action tray, day pills |
+| **Surface hover** | `bg/surface-hover` | `#ECE6DE` / `#2A211B` | `bg-surface-hover` | Hover on surface elements |
+| **Raised** | `bg/raised` | `#FFFFFF` / `#2A211B` | `bg-raised` | Elements that sit on a surface: notes field, raised buttons, knobs |
+| **Bubble** | `bg/bubble` | `#F6F3EF` / `#201A17` | `bg-bubble` | The person's message bubble |
+| **Chip soft** | `bg/chip-soft` | `#F6F3EF` / `#201A17` | `bg-chip-soft` | Soft chip |
+| **Chip hover** | `bg/chip-hover` | `#F6F3EF` / `#201A17` | `bg-chip-hover` | Hover on outline chips |
+| **Chip selected** | `bg/chip-selected` | `#EED3BB` / `#EED3BB` | `bg-chip-selected` | Selected chip (peach), with `border/selected` |
+| **Inverse** | `bg/inverse` | `#2A211B` / `#F4EDE4` | `bg-inverse` | Selected day pill, active chip, dark photo backdrop |
+| **Disabled** | `bg/disabled` | `#ECE6DE` / `#2A211B` | `bg-disabled` | Disabled controls |
+| **On photo** | `bg/on-photo` | white / white | `bg-on-photo` | Price tags and photo pills over photos; photo borders |
+| **Accent soft** | `bg/accent-soft` | `#F6E3DC` / `#341C14` | `bg-accent-soft` | Icon tile behind the terracotta Sell icon |
 
-The ground tokens are combined in the **`background/ground`** paint style (section 2.3) and the **`Background`** component (section 3.2). Use those rather than rebuilding the gradient.
+**Tiles** (`bg/tile/*`, the same in both modes). Pastel backgrounds for item cards, photo stages, avatars, tags and illustrations:
+
+| Tile | Value | Tailwind | | Tile | Value | Tailwind |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sky | `#BCD0E3` | `bg-tile-sky` | | Sage | `#C8CCB2` | `bg-tile-sage` |
+| Blush | `#EBC6BA` | `bg-tile-blush` | | Mint | `#BFE0D6` | `bg-tile-mint` |
+| Peach | `#EED3BB` | `bg-tile-peach` | | Lavender | `#D9D2EE` | `bg-tile-lavender` |
+| Apricot | `#E2A35E` | `bg-tile-apricot` | | Sand | `#EBDDCB` | `bg-tile-sand` |
+| Butter | `#F1E3B6` | `bg-tile-butter` | | Olive | `#5F6B4C` | `bg-tile-olive` |
+| Lime | `#DDE6B0` | `bg-tile-lime` | | | | |
 
 ### 1.3 Actions, glass and borders
 
-| Token Name | Figma Variable | Value (Light / Dark) | Usage / Boundary |
-| --- | --- | --- | --- |
-| **Primary Action** | `action/primary` | gray/900 `#1C1F26` / gray/25 `#FCFCFB` | Primary button, selected chip, Badge. One Primary action per screen |
-| **Primary Hover** | `action/primary-hover` | gray/800 `#2A2F3A` / gray/150 `#E9EDF2` | Hover on Primary button |
-| **Primary Disabled** | `action/primary-disabled` | gray/200 / gray/800 | Disabled Primary button (Send when empty) |
-| **Glass Fill** | `glass/fill` | white 50% / gray/800 60% | Glass back button, composer, pill, seller box |
-| **Glass Edge** | `glass/edge` | white 75% / white 10% | Edge of every glass surface (stroke) |
-| **Glass Dark** | `glass/dark` | ink 60% / ink 60% | Title chip and photo count over photos |
-| **Border Subtle** | `border/subtle` | black 7% / white 6% | Dividers, table lines, card hairlines |
-| **Border Default** | `border/default` | black 10% / white 10% | Chip, button and card edges |
-| **Border Outline** | `border/outline` | gray/300 `#CFD2DA` / gray/700 `#3B4252` | Status pill, dashed seller box |
-| **Border Focus** | `border/focus` | gray/900 / gray/25 | Focus ring (via `focus/ring` effect) |
+| Token | Figma Variable | Value (Light / Dark) | Tailwind | Usage / Boundary |
+| --- | --- | --- | --- | --- |
+| **Primary** | `action/primary` | `#2A211B` / `#F4EDE4` | `bg-action` | Primary button, Send, the Sell button in the bottom nav. One Primary action per screen. Flips to cream in Dark |
+| **Primary hover** | `action/primary-hover` | `#3B322B` / `#ECE6DE` | `bg-action-hover` | Hover on Primary |
+| **Primary disabled** | `action/primary-disabled` | `#ECE6DE` / `#2A211B` | `bg-action-disabled` | Disabled Primary (Send when empty) |
+| **Glass** | `glass/fill` | white 75% / white 4% | `bg-glass` | Picker option cards over glows |
+| **Glass dark** | `glass/dark` | `#141110` 72% / same | `bg-glass-dark` | Captions over photos ("I'll hide the basket…") |
+| **Border subtle** | `border/subtle` | `#ECE6DE` / `#F4EDE4` 10% | `border-edge-subtle` | Hairlines, bottom nav top edge, glass edges |
+| **Border default** | `border/default` | `#E6DED3` / `#3B322B` | `border-edge` | Outline chips, Secondary buttons, composer, notes field, dividers |
+| **Border outline** | `border/outline` | `#DDD3C6` / `#4A3F36` | `border-edge-outline` | Dashed outlines (photo request, empty thumbnail) |
+| **Border selected** | `border/selected` | `#C4552E` / `#C4552E` | `border-edge-selected` | Selected chip edge (terracotta) |
+| **Border focus** | `border/focus` | `#2A211B` / `#F4EDE4` | `border-edge-focus` | Focus ring (via the `focus/ring` effect) |
 
 ### 1.4 Tags and feedback
 
-| Token Name | Figma Variable | Value (Light / Dark) | Usage / Boundary |
-| --- | --- | --- | --- |
-| **AI** | `tag/ai/bg` · `tag/ai/text` | purple/100 `#E2D3F6` · purple/900 `#461B7E` / purple/950 · purple/300 | AI tag: field filled by the assistant |
-| **Checked** | `tag/checked/bg` · `/text` | green/100 `#CEF3CD` · green/900 `#2E4A40` / green/950 · green/300 | Checked tag, Success notice, success tick |
-| **Info** | `tag/info/bg` · `/text` | blue/100 `#D8E8FA` · blue/900 `#145399` / blue/950 · blue/300 | Info notice (reassurance), empty photo slot |
-| **Warning** | `feedback/warning/bg` · `/text` | amber/100 `#FBEBC6` · amber/900 `#7A4E00` / amber/950 · amber/300 | Warning notice: AI unsure, please check |
-| **Error / Fallback** | `feedback/error/bg` · `/text` | red/100 `#FBDCDA` · red/900 `#8E1F18` / red/950 · red/300 | Error notice: the **fallback state** (PR H-04) |
-| **Shadow Soft** | `shadow/soft` | black 5% / black 40% | Colour of chip, bubble and card shadows (effects only) |
-| **Shadow Strong** | `shadow/strong` | black 20% / black 60% | Colour of the Primary button glow (effects only) |
+| Token | Figma Variable | Value (Light / Dark) | Tailwind | Usage / Boundary |
+| --- | --- | --- | --- | --- |
+| **Boxie tag** | `tag/ai/bg` · `tag/ai/text` | `#DDE6B0` · `#2A211B` (both modes) | `bg-tag-ai` · `text-tag-ai-fg` | Marks what Boxie made or decided ("LIVE ON STOOP", "Boxie") |
+| **Info** | `feedback/info/bg` · `icon` · `title` · `text` | `#E3ECF5` · `#4F7DB8` · `#2E4F7C` · `#2E4560` / `#17212E` · same icon · `#8FB0DD` · `#8FB0DD` | `bg-info` · `text-info-icon` · `-title` · `-fg` | Reassurance ("Nothing is public yet"), the Find picker tile |
+| **Success** | `feedback/success/*` | `#E9EFCB` · `#4F6B2E` · `#3D5320` · `#3F4A2C` / `#1E2414` · same icon · `#C9D88A` · `#C9D88A` | `bg-success` · `text-success-*` | Done states, the Give picker tile, condition meter, "found it" dot |
+| **Warning** | `feedback/warning/*` | `#F6EBC8` · `#A0700F` · `#7A5408` · `#5C4A22` / `#2E2310` · same icon · `#F0D27A` · `#F0D27A` | `bg-warning` · `text-warning-*` | Boxie unsure, please check; flaws on the photo stage |
+| **Error / Fallback** | `feedback/error/*` | `#F7DEDA` · `#B3392B` · `#8E2A1F` · `#5E3530` / `#3A1A16` · same icon · `#E08A84` · `#E08A84` | `bg-error` · `text-error-*` | The **fallback state** (PR H-04) |
+| **Shadow soft** | `shadow/soft` | `#2A211B` 6% / black 35% | (effects only) | Composer and dock shadows |
+| **Shadow strong** | `shadow/strong` | `#2A211B` 16% / black 45% | (effects only) | Card, photo, toast, knob and phone shadows |
 
-Contrast: every text token passes 4.5:1 on its background in both modes, except `text/disabled` (exempt).
+Contrast: every text token passes 4.5:1 on its intended background in both modes, except `text/disabled` (exempt) and `text/tertiary` (placeholders and the quiet half of two-tone headings only).
 
 ---
 
@@ -97,136 +110,151 @@ Contrast: every text token passes 4.5:1 on its background in both modes, except 
 
 ### 2.1 Text Styles
 
-One family: **Plus Jakarta Sans**. Sizes are bound to the `Responsive` collection, so text resizes when the frame switches between Mobile and Desktop. Sizes read size/line height.
+One family: **Inter** (Regular 400 → Bold 700). Sizes are bound to the `Responsive` collection, so text resizes when the frame switches between Mobile and Desktop. Sizes read size/line height. In code: `type-<style>` (e.g. `type-h2`, `type-body-md`).
 
 | Style | Figma Text Style | Weight · Mobile · Desktop | Usage |
 | --- | --- | --- | --- |
-| **H1** | `Heading/H1` | Bold · 28/36 · 40/48 | Screen titles, price hero |
-| **H2** | `Heading/H2` | Bold · 24/32 · 32/40 | Success screen title, big prices |
-| **H3** | `Heading/H3` | SemiBold · 22/28 · 28/36 | Listing title in the preview sheet |
-| **H4** | `Heading/H4` | SemiBold · 20/28 · 24/32 | Price in the preview sheet |
-| **H5** | `Heading/H5` | SemiBold · 18/24 · 20/28 | Card titles, questions |
-| **H6** | `Heading/H6` | SemiBold · 16/24 · 18/26 | Small headings |
-| **Body XL** | `Body/XLarge` | Medium · 18/24 · 20/28 | Assistant messages |
-| **Body L** | `Body/Large` | Medium · 16/24 · 18/28 | Your reply bubbles, lead text |
-| **Body M** | `Body/Medium` | Regular · 15/22 · 16/24 | Default body text, descriptions, field values |
-| **Body S** | `Body/Small` | Regular · 13/18 · 14/20 | Field labels, meta, hint lines |
-| **Label** | `Label` | SemiBold · 13/18 · 14/20 | Pills, notices, link button |
-| **Caption** | `Caption` | Medium · 12/16 · 12/16 | Chip hints, photo count |
-| **Overline** | `Overline` | SemiBold, UPPERCASE, +8% · 11/14 · 12/16 | Section headings in sheets, eyebrows |
-| **Tag** | `Tag` | Bold · 11/14 · 11/14 | Tags and badges |
-| **Button L** | `Button/Large` | SemiBold · 16/20 · 16/24 | Large buttons, chips |
-| **Button S** | `Button/Small` | SemiBold · 15/20 · 15/20 | Medium buttons, Send, soft chips, photo chip |
-
-Headings H1–H3 use −0.4px letter spacing, H4–H5 −0.2px.
+| **H1** | `Heading/H1` | Medium 500, −2% · 36/40 · 48/52 | Hero titles |
+| **H2** | `Heading/H2` | Medium 500, −2.5% · 28/32 · 36/40 | Screen headings ("Good finds, near you."), success title |
+| **H3** | `Heading/H3` | Medium 500, −2% · 24/30 · 28/36 | Boxie's opening question, stat values |
+| **H4** | `Heading/H4` | Medium 500, −2% · 20/26 · 24/32 | Listing title on Review |
+| **H5** | `Heading/H5` | Medium 500 · 18/24 · 20/28 | Card titles, avatar initial |
+| **H6** | `Heading/H6` | SemiBold 600 · 15/20 · 16/24 | Top bar title, panel titles |
+| **Body XL** | `Body/XLarge` | Medium 500 · 16/22 · 18/26 | Boxie messages |
+| **Body L** | `Body/Large` | Regular · 15/22 · 16/24 | Composer text, picker rows, large chips |
+| **Body M** | `Body/Medium` | Regular · 14/20 · 15/22 | Default body, bubbles, hints |
+| **Body S** | `Body/Small` | Regular · 13/18 · 14/20 | Sub-lines, descriptions, tags, medium chips |
+| **Label L** | `Label/Large` | Medium 500 · 15/20 · 16/22 | Picker card titles, values |
+| **Label S** | `Label/Small` | Medium 500 · 13/18 · 14/20 | Detail values, small buttons, links |
+| **Caption** | `Caption` | Regular · 12/16 · 12/16 | Tile labels, tray hints, price range ends |
+| **Overline** | `Overline` | SemiBold 600, UPPERCASE, +12% · 10/12 · 11/14 | Section labels ("I'M AROUND ON"), stat labels |
+| **Tag** | `Tag` | SemiBold 600 · 11/14 · 11/14 | Badges |
+| **Button L** | `Button/Large` | SemiBold 600 · 16/20 · 16/24 | Large buttons |
+| **Button S** | `Button/Small` | SemiBold 600 · 14/20 · 14/20 | Medium buttons |
+| **Wordmark** | `Wordmark` | Bold 700, UPPERCASE, +22% · 14/20 | "STOOP." in the home top bar only |
 
 ### 2.2 Spacing & Radius Variables
 
-Spacing follows a 4px rhythm with 2px and 6px steps for tight details. Scope: gaps and padding.
+Spacing follows a 4px rhythm with 2px and 6px steps for tight details. Scope: gaps and padding. In code, Tailwind's 4px scale: `spacing/lg` → `p-4`.
 
-| Token Name | Figma Variable | Value | Usage |
+| Token | Figma Variable | Value | Tailwind step |
 | --- | --- | --- | --- |
-| **None** | `spacing/none` | 0 | |
-| **3XS** | `spacing/3xs` | 2 | Tag vertical padding, hairline offsets |
-| **2XS** | `spacing/2xs` | 4 | Badge vertical padding, assistant text-to-sub gap |
-| **XS** | `spacing/xs` | 6 | Icon-to-label gap in pills, notices, tags |
-| **SM** | `spacing/sm` | 8 | Gap between chips and tags, button icon gap, composer padding |
-| **MD** | `spacing/md` | 12 | Gap inside cards, notice padding, composer gap |
-| **LG** | `spacing/lg` | 16 | Card padding, chip horizontal padding |
-| **XL** | `spacing/xl` | 20 | Medium button padding, sheet section padding, top bar padding |
-| **2XL** | `spacing/2xl` | 24 | Large button padding |
-| **3XL** | `spacing/3xl` | 32 | Desktop page margin |
-| **4XL** | `spacing/4xl` | 40 | Desktop section gap |
-| **5XL / 6XL** | `spacing/5xl` · `spacing/6xl` | 48 · 64 | Large desktop gaps |
+| **None** | `spacing/none` | 0 | 0 |
+| **3XS** | `spacing/3xs` | 2 | 0.5 |
+| **2XS** | `spacing/2xs` | 4 | 1 |
+| **XS** | `spacing/xs` | 6 | 1.5 |
+| **SM** | `spacing/sm` | 8 | 2 |
+| **MD** | `spacing/md` | 12 | 3 |
+| **LG** | `spacing/lg` | 16 | 4 |
+| **XL** | `spacing/xl` | 20 | 5 |
+| **2XL** | `spacing/2xl` | 24 | 6 |
+| **3XL** | `spacing/3xl` | 32 | 8 |
+| **4XL** | `spacing/4xl` | 40 | 10 |
+| **5XL / 6XL** | `spacing/5xl` · `spacing/6xl` | 48 · 64 | 12 · 16 |
 
-**Layout tokens** (`Responsive` collection, Mobile / Desktop). Use these for screen-level spacing so it adapts:
+**Layout tokens** (`Responsive` collection). Use these for screen-level spacing so it adapts:
 
-| Token Name | Figma Variable | Value (Mobile / Desktop) | Usage |
-| --- | --- | --- | --- |
-| **Page margin** | `layout/page-margin` | 16 / 32 | Screen side padding |
-| **Gutter** | `layout/gutter` | 12 / 24 | Gap between columns and card grids |
-| **Card padding** | `layout/card-padding` | 16 / 24 | Padding inside cards and sheets at screen level |
-| **Section gap** | `layout/section-gap` | 24 / 40 | Gap between page sections |
+| Token | Figma Variable | Value (Mobile / Desktop) | Tailwind | Usage |
+| --- | --- | --- | --- | --- |
+| **Page margin** | `layout/page-margin` | 20 / 32 | `px-page` | Screen side padding |
+| **Gutter** | `layout/gutter` | 12 / 24 | `gap-gutter` | Gap between columns and card grids |
+| **Card padding** | `layout/card-padding` | 16 / 24 | `p-card` | Padding inside cards at screen level |
+| **Section gap** | `layout/section-gap` | 24 / 40 | `gap-section` | Gap between page sections |
 
 **Radius** (scope: corner radius):
 
-| Token Name | Figma Variable | Value | Usage |
-| --- | --- | --- | --- |
-| **None** | `radius/none` | 0 | Full-bleed images, dividers |
-| **XS** | `radius/xs` | 4 | Bubble tail corner, tiny badges |
-| **SM** | `radius/sm` | 8 | Inline labels |
-| **MD** | `radius/md` | 12 | Notes, thumbnails, photo tiles |
-| **LG** | `radius/lg` | 16 | Photo chip, hero area |
-| **XL** | `radius/xl` | 20 | Cards, listing card, reply bubble |
-| **2XL** | `radius/2xl` | 24 | Bottom sheet, seller box |
-| **3XL** | `radius/3xl` | 40 | Phone frame |
-| **Full** | `radius/full` | 999 | Buttons, chips, tags, pills, notices, composer, icon buttons |
+| Token | Figma Variable | Value | Tailwind | Usage |
+| --- | --- | --- | --- | --- |
+| **XS** | `radius/xs` | 4 | `rounded-xs` | Bubble tail corner, meter bars |
+| **SM** | `radius/sm` | 8 | `rounded-sm` | Swatches, small tiles |
+| **MD** | `radius/md` | 12 | `rounded-md` | Small thumbnails, icon tiles |
+| **LG** | `radius/lg` | 16 | `rounded-lg` | Large thumbnails, item card images |
+| **XL** | `radius/xl` | 20 | `rounded-xl` | Bubbles, detail tiles, notices, Boxie update card |
+| **2XL** | `radius/2xl` | 24 | `rounded-2xl` | Finds grid, photo request, picker cards, notes field |
+| **3XL** | `radius/3xl` | 28 | `rounded-3xl` | Action tray, viewfinder, listing photo, live card |
+| **4XL** | `radius/4xl` | 44 | `rounded-4xl` | Phone frame |
+| **Full** | `radius/full` | 999 | `rounded-full` | Buttons, chips, tags, day pills, composer, icon buttons |
 
-### 2.3 Effect and Grid Styles
+### 2.3 Effect Styles
 
-| Style | Figma Style | Value | Usage |
-| --- | --- | --- | --- |
-| **Ground** | `background/ground` (paint style) | Vertical gradient `bg/ground-top` → `-mid` (45%) → `-end`, plus four soft radial glows (`bg/ground-glow-1/-2` fading to their `-fade` tokens) | The app background (POC `--ground`) behind every screen and the cover. Every stop is a token, so it follows Light/Dark |
-| **Chip shadow** | `shadow/chip` | 0 1 2 + 0 4 10, `shadow/soft` | Chips, Secondary button, attach button |
-| **Bubble shadow** | `shadow/bubble` | 0 1 2 + 0 6 16, `shadow/soft` | Reply bubbles, thumbnails |
-| **Card shadow** | `shadow/card` | 0 12 32, `shadow/soft` | Cards, listing card, bottom sheet |
-| **Button glow** | `shadow/button` | inner white 18% + 0 8 18, `shadow/strong` | Primary button, selected chip, success tick |
-| **Phone shadow** | `shadow/phone` | 0 24 60, `shadow/strong` | Phone frame in presentations |
-| **Glass blur** | `blur/glass` | background blur 22 | Every `glass/fill` surface |
-| **Focus ring** | `focus/ring` | 2px `bg/surface` gap + 2px `border/focus` ring | Focus state. The node must clip content or the ring won't render |
-| **Mobile grid** | `grid/mobile` | 390: 4 columns, margin 16, gutter 12 | Phone screens (Responsive = Mobile) |
-| **Desktop grid** | `grid/desktop` | 1440: 12 × 78 columns, gutter 24, 1200 centred | Desktop screens (Responsive = Desktop) |
+| Style | Figma Style | Value | Tailwind | Usage |
+| --- | --- | --- | --- | --- |
+| **Composer** | `shadow/composer` | 0 6 20, `shadow/soft` | `shadow-composer` | Floating composer, photo pills |
+| **Dock** | `shadow/dock` | 0 −6 24, `shadow/soft` | `shadow-dock` | Action tray |
+| **Card** | `shadow/card` | 0 16 40, `shadow/strong` | `shadow-card` | Live card |
+| **Photo** | `shadow/photo` | 0 14 28, `shadow/strong` | `shadow-photo` | Round photo in the Boxie orbit, staged photos |
+| **Toast** | `shadow/toast` | 0 8 20, `shadow/strong` | `shadow-toast` | Toasts |
+| **Knob** | `shadow/knob` | 0 3 8, `shadow/strong` | `shadow-knob` | Switch and slider knobs |
+| **Phone** | `shadow/phone` | 0 24 60, `shadow/strong` | `shadow-phone` | Phone frame in presentations and on desktop |
+| **Focus ring** | `focus/ring` | 2px `bg/page` gap + 2px `border/focus` ring | `focus-ring` | Focus state. In Figma the node must clip content or the ring won't render |
+| **Boxie thinking** | (motion) | Each dot fades 1 → 0.3 → 1, 1200ms steps, staggered 0 / 300 / 900 / 600ms | `animate-think` | The Boxie mark while thinking (H-02) |
+
+**Grids**: `grid/mobile` 390, 4 columns, margin 20, gutter 12 (Responsive = Mobile); `grid/desktop` 1440, 12 columns, gutter 24, 1200 centred (Responsive = Desktop).
 
 ### 2.4 Icons
 
-**Heroicons** (Tailwind Labs, MIT): 316 local components named `icon/<heroicon-name>`, each with a `Style` variant. Colour is bound to `text/primary`; recolour an instance only with another text token.
+**Heroicons** (Tailwind Labs, MIT), named `icon/<heroicon-name>`, each with a `Style` variant. Colour is bound to a text token; recolour an instance only with another text token.
 
 | Style | Size | Use for |
 | --- | --- | --- |
-| `Outline` | 24, 1.5px stroke | Standalone icons, photo chip tile, success tick (at 28) |
-| `Solid` | 24, filled | Selected or active versions of an Outline icon |
-| `Mini` | 20, filled | Inside buttons, chips, icon buttons, composer |
-| `Micro` | 16, filled | Inside tags (at 12), pills, notices, seller box |
+| `Outline` | 24, 1.5px stroke | Icon buttons, top bar, bottom nav, picker icons, detail tiles |
+| `Solid` | 24, filled | Notice icons (info → information-circle, success → check-circle, warning → exclamation-circle, error → x-circle), active states |
+| `Mini` | 20, filled | Inside buttons (Check, Arrow right, Camera) |
+| `Micro` | 16, filled | Inside tags and bubbles (Map pin, Sparkles, Check) |
+
+**Illustrations**: 14 flat furniture drawings (armchair, bed, burst, cabinet, chair, chaise, chest, desk, house, lamp, pouf, shell-chair, sideboard, tulip-chair) for item cards, the Boxie orbit and the celebration. In code: `public/illustrations/<name>.svg`, used through `Illustration`.
 
 ---
 
 ## 3. Components
 
-Change content through **properties**, never by detaching. Instance-swap icons from `icon/*`. "Exposed" means a nested instance whose properties you can change from the parent.
+Change content through **properties**, never by detaching. Instance-swap icons from `icon/*`. The code name is the React component in `app/components/stoop/`.
 
 ### 3.1 Base components
 
 | Component | Variants | Properties | Usage |
 | --- | --- | --- | --- |
-| **`Button`** | `Style=Primary / Secondary`, `Size=Large (48) / Medium (44)`, `State=Default / Hover / Focus / Disabled` | Label, Show icon, Icon (Mini) | Every tappable action. One Primary per screen; Large at the bottom of screens and sheets |
-| **`Link button`** | `State=Default / Hover` | Label | Quiet text action ("Change") |
-| **`Icon button`** | `Style=Glass / Soft`, `State=Default / Focus / Disabled` | Icon (Mini) | 44px round button: Glass = back over content; Soft = attach |
-| **`Chip`** | `Style=Default / Soft`, `State=Default / Hover / Selected / Focus` | Label, Show hint, Hint, Show icon, Icon (Mini) | Answer choices and suggestions; wrap with `spacing/sm` |
-| **`Tag`** | `Type=AI / Checked / Edited by you` | Show icon | Source of a listing field. Text is fixed per type |
-| **`Badge`** | none | Label | Ink status or count ("Live", "3") |
-| **`Pill`** | none | Label, Show icon, Icon (Micro) | Status of the whole listing or chat, 40px |
-| **`Notice`** | `Type=Info / Success / Warning / Error` | Label, Show icon | One-line message. Error = the fallback state |
-| **`Typing indicator`** | `Step=1 / 2 / 3` | none | Assistant thinking (H-02); loop with Smart animate |
-| **`Success tick`** | none | none | End of a flow |
-| **`Composer`** | `State=Empty / Typing / Disabled` | Text | The only text input: attach + field + Send |
+| **`Button`** | `Style=Primary / Secondary / Soft`, `Size=Large (56) / Medium (48)`, states | Label, Leading icon, Trailing icon (Mini) | Every labelled action. One Primary per screen; Secondary = outline; Soft = surface fill ("Next") |
+| **`Small button`** | `Style=Primary / Raised` | Label | Compact actions (32) |
+| **`Icon button`** | `Style=Primary / Soft / Plain / Raised / Outline`, `Size=Large 56 / Medium 44 / Small 32` | Icon (Outline), Label (accessible name) | Back, close, attach, dictate, send |
+| **`Shutter`** | none | none | Camera shutter: ink ring with a filled disc |
+| **`Chip`** | `Style=Outline / Soft`, `Size=Large (44) / Medium (36)`, `Selected`, `Active` | Label, Icon | Answer choices and time slots. Selected = peach fill + terracotta edge; Active = inverse |
+| **`Day pill`** | `Selected`, `Dot` | Day, Date | Day picker (54 tall, one row of 7) |
+| **`Tag`** | `Tone=Boxie / Mint / Butter / Lavender / Sky / Blush / Peach / Sage` | Label, Icon (Micro) | Categories, area, condition, tips. Boxie tone = what Boxie made or decided |
+| **`Price tag`** | none | Price | Price over an item image |
+| **`Photo pill`** | `Swatch / Dot (Success, Warning)` | Label | What Boxie spotted on a photo ("Sage green", "Small chip on top") |
+| **`Photo caption`** | none | Text | Boxie's note over a photo, on `glass/dark` with Sparkles |
+| **`Status label`** | `Dot` | Label | Small status line ("Live") |
+| **`Avatar`** | `Tone=Blush / Sky / Mint / Lavender / Sage / Butter` | Initial | The person, 40px |
+| **`Badge`** | none | Label | Ink status or count |
+| **`Notice`** | `Type=Info / Success / Warning / Error` | Overline, Title, Body, Show icon, Actions | Messages. Error = the fallback state |
+| **`Boxie mark`** | `Size=Large / Small`, `Thinking` | none | Boxie: four dots (blush, apricot, sage, sky). Thinking animates them |
+| **`Thinking indicator`** | none | Text ("Boxie's thinking…") | Boxie is working (H-02) |
+| **`Composer`** | `Variant=Floating / Inset`, `State=Empty / Typing / Ready / Disabled` | Placeholder | The text input: attach + field + Dictate or Send. Send plays a check sweep on submit |
+| **`Action tray`** | none | Hint, Action label, Action icon; Composer exposed | Bottom dock on decision screens: a hint, the one Primary action, and an inset composer |
 
 ### 3.2 Element components
 
 | Component | Variants | Properties | Usage |
 | --- | --- | --- | --- |
-| **`Background`** | `Type=Phone (390×844, radius/3xl, shadow/phone) / Screen (1440×900)` | none | The bottom layer of a screen or device mockup; fill = `background/ground`. On the `↳ Colors` page |
-| **`Assistant message`** | `State=Latest / Earlier` | Text, Show sub, Sub | The assistant's turn, no bubble. Only the newest is Latest |
-| **`Your reply`** | `Type=Text / Photos` | Text, Show change | The person's turn, right-aligned. Show change only on the latest reply |
-| **`Thumbnail`** | `Type=Photo / Empty`, `Size=Large (56) / Small (48)` | none | Added photos; replace the fill with the image |
-| **`Photo chip`** | `State=Default / Hover / Focus` | Label, Icon (Outline) | "Take a photo", "Choose from library" |
-| **`Field row`** | none | Label, Value, Show tag; Tag exposed | One listing detail with its source Tag |
-| **`Listing card`** | none | Title, Price, Description, Photo count; tags and Field rows exposed | Draft listing in the chat |
-| **`Top bar`** | `Type=Chat / Over photo / Title` | Title, Show back; Pill and Badge exposed | Top of every screen, 390 wide |
-| **`Sheet section`** | `Type=Title / Text / Details` | Show divider, Title, Price, Price note, Heading, Body | Blocks of the preview sheet |
-| **`Bottom sheet`** | none | Sections exposed | Listing as buyers see it; overlaps the hero photo by 88 |
-| **`Seller box`** | none | Heading; Field rows exposed | Seller-only settings, dashed outline |
-
-Text properties share one default across variants: after placing a `Notice`, `Sheet section` (Details) or `Top bar` (Title), set its text.
+| **`Boxie message`** | `State=Latest / Earlier` | Text, Sub | Boxie's turn, no bubble, Body XL. Latest shows the mark; Earlier is secondary text without it |
+| **`Bubble`** | `Sender=You / Them` | Text, Icon (Micro) | The person's turn (right) or another person's (left) |
+| **`Picker option`** | `Tone=Sell / Find / Give`, `Variant=Row / Card` | Label, Sub | Boxie's opening choices |
+| **`Thumbnail`** | `Size=Large 72 / Small 54`, `Photo / Empty` | Image | Taken photos; Empty is a dashed camera tile |
+| **`Photo request`** | none | none | Boxie asks for 2–3 photos: example tiles, Take photos, Gallery |
+| **`Item card`** | Image / Illustration | Tile, Price | One find in the Home grid |
+| **`Detail tile`** | `Type=Value / Meter` | Label, Value, Icon, Level (0–4) | One detail Boxie filled in; tap to change |
+| **`Price range`** | none | Price, Low, High, Sales | Suggested price against nearby sales |
+| **`Stat`** | none | Label, Value, Unit | Key number on the preview ("ASKING €140") |
+| **`Notes field`** | none | Placeholder | Seller's notes for Boxie, with camera, photo, mic and send |
+| **`Listing photo`** | none | Photo, Tile, Index, Caption | The hero photo of a listing preview |
+| **`Photo stage`** | none | Photo; Photo pills exposed | Staged photo with Boxie's findings around it |
+| **`Boxie orbit`** | none | Photo | Boxie analysing: photo in a ring of illustrations |
+| **`Live card`** | none | Photo, Name, Price, Tile | The listing as a card once it's live |
+| **`Celebration`** | none | Live card exposed | Success moment: live card with confetti and illustrations |
+| **`Top bar`** | `Type=Home / Centered` | Title, Sub, Step, Leading (Back / Close), Actions | Top of every screen. Home shows the wordmark and avatar |
+| **`Bottom nav`** | `Active=Home / Picks / Chats / You` | none | Main tabs with the Primary Sell button in the middle |
+| **`Screen`** | none | none | The 390 phone frame (`radius/4xl`, `shadow/phone` on desktop) |
 
 ---
 
@@ -236,13 +264,14 @@ Each rule is phrased as the target, with a yes/no check the `ds-linter` can run 
 
 | ID | Rule | Check | Severity |
 | --- | --- | --- | --- |
-| DS-01 | Colors are variables | Is every fill, stroke and effect colour bound to a section 1 variable (or a `glass`/`shadow` token)? Fails on any unbound colour or on a hidden `color/*` primitive. | high |
+| DS-01 | Colors are variables | Is every fill, stroke and effect colour bound to a section 1 variable (or a `glass`/`shadow` token)? Fails on any unbound colour or on a hidden primitive. Photo content is exempt. | high |
 | DS-02 | Text uses text styles | Does every text layer use a section 2.1 text style? Fails on local font settings. | medium |
 | DS-03 | Spacing is on-scale | Is every auto-layout padding, gap and corner radius bound to a `spacing/*`, `layout/*` or `radius/*` variable? Fails on unbound numbers. | medium |
-| DS-04 | Components are instances | Is every button, chip, tag, notice, message, card, top bar and sheet an instance of a section 3 component? Fails on detached or hand-drawn copies. | medium |
+| DS-04 | Components are instances | Is every button, chip, tag, notice, message, card, tray, top bar and nav an instance of a section 3 component? Fails on detached or hand-drawn copies. | medium |
 | DS-05 | Icons come from the library | Is every icon an instance of an `icon/*` component in the right Style for its size (section 2.4)? Fails on pasted SVGs or other icon sets. | medium |
 | DS-06 | Modes, not overrides | Does each screen frame set its Color mode (Light/Dark) and Responsive mode (Mobile/Desktop), with no node overriding colours per mode by hand? | medium |
-| DS-07 | One Primary action | Does the screen show at most one `Button` with `Style=Primary` in the Default state? | high |
-| DS-08 | AI fields are tagged | Does every value the AI filled carry a `Tag` (AI, Checked or Edited by you)? Fails on untagged AI values. | high |
+| DS-07 | One Primary action | Does the screen show at most one `Button` with `Style=Primary` in the Default state (the bottom-nav Sell button and the composer's Send excepted)? | high |
+| DS-08 | Boxie's work is marked | Is everything Boxie made or decided marked as Boxie's: a `Boxie message`, a `Boxie` tag, a `Photo pill`/`Photo caption`, or a `Detail tile` the person can tap to change? Fails on AI values shown as plain facts. | high |
 | DS-09 | Fallback offers a way forward | Is every `Notice` with `Type=Error` followed by at least one Chip or Button that lets the person continue manually (PR H-04)? | high |
 | DS-10 | Focus is visible | Do Focus states use the `focus/ring` effect on a node that clips content? | low |
+| DS-11 | Accent is rare | Is `text/accent` / `border/selected` used only for the Sell icon, the active-tab dot and selected chips? Fails on accent body text or decoration. | low |

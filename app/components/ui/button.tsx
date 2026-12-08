@@ -3,11 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 /*
- * Restyled with the Stoop Design System (Figma "Button", node 23:66).
- *   default   = Stoop Primary   (ink, shadow/button)
- *   secondary = Stoop Secondary (bg/chip, border/default, shadow/chip)
- *   link      = Stoop Link button (Label style, underlined)
- *   size default = Medium 44, lg = Large 48
+ * Restyled with Stoop Design System 2.0 (Figma "Button" 21:170, "Small button" 22:18).
+ *   default   = Stoop Primary   (ink)
+ *   secondary = Stoop Secondary (outline, border/default)
+ *   soft      = Stoop Soft      (bg/surface)
+ *   link      = underlined Label/Small
+ *   size lg = Large 56, default = Medium 48, sm = Small button 32
  * The other variants and sizes stay because other shadcn primitives use them.
  */
 const buttonCva = cva(
@@ -16,25 +17,26 @@ const buttonCva = cva(
     variants: {
       variant: {
         default:
-          "bg-action text-fg-on-ink shadow-button hover:bg-action-hover disabled:bg-action-disabled disabled:text-fg-secondary disabled:shadow-none",
+          "bg-action text-fg-on-ink hover:bg-action-hover disabled:bg-action-disabled disabled:text-fg-disabled",
         secondary:
-          "border-edge bg-chip text-fg-primary shadow-chip hover:bg-chip-hover aria-expanded:bg-chip-hover disabled:border-edge-subtle disabled:bg-disabled disabled:text-fg-disabled disabled:shadow-none",
+          "border-edge bg-transparent text-fg-primary hover:bg-chip-hover focus-visible:bg-page aria-expanded:bg-chip-hover disabled:border-edge-subtle disabled:text-fg-disabled",
+        soft: "bg-surface text-fg-primary hover:bg-surface-hover aria-expanded:bg-surface-hover disabled:text-fg-disabled",
         outline:
-          "border-edge bg-transparent text-fg-primary hover:bg-chip-hover aria-expanded:bg-chip-hover disabled:text-fg-disabled",
+          "border-edge bg-transparent text-fg-primary hover:bg-chip-hover focus-visible:bg-page aria-expanded:bg-chip-hover disabled:border-edge-subtle disabled:text-fg-disabled",
         ghost:
           "text-fg-primary hover:bg-chip-hover aria-expanded:bg-chip-hover disabled:text-fg-disabled",
         destructive:
           "bg-error text-error-fg hover:bg-error/80 disabled:opacity-50",
-        link: "type-label rounded-sm text-fg-link underline decoration-from-font underline-offset-2 hover:text-fg-primary",
+        link: "type-label-sm rounded-sm text-fg-secondary underline decoration-from-font underline-offset-2 hover:text-fg-primary",
       },
       size: {
-        default: "type-button-sm h-11 px-5",
-        lg: "type-button-lg h-12 px-6",
-        sm: "type-button-sm h-9 gap-1.5 px-4",
+        default: "type-button-sm h-12 px-5",
+        lg: "type-button-lg h-14 px-6",
+        sm: "type-label-sm h-8 gap-1.5 px-3",
         xs: "type-caption h-7 gap-1 px-3 [&_svg:not([class*='size-'])]:size-4",
         icon: "size-11",
-        "icon-lg": "size-12",
-        "icon-sm": "size-9",
+        "icon-lg": "size-14 [&_svg:not([class*='size-'])]:size-6",
+        "icon-sm": "size-8 [&_svg:not([class*='size-'])]:size-4",
         "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-4",
       },
     },

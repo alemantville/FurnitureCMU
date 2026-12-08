@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation"
 
-/** 01 Start is the homepage. */
-export default function StartRedirect() {
-  redirect("/")
+import { sellHref } from "@/components/sell/flow"
+
+/** Old Stoop 1.0 route: sends you to its Screens 2.0 counterpart. Safe to delete. */
+export default function OldRoute() {
+  redirect(sellHref(1))
 }

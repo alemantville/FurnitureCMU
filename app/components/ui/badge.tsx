@@ -8,18 +8,18 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        // Stoop Badge (Figma node 26:15)
+        // Stoop Badge (Figma "Badge" 26:50)
         default: "bg-action text-fg-on-ink [a]:hover:bg-action-hover",
-        secondary: "border-edge bg-chip text-fg-primary [a]:hover:bg-chip-hover",
+        secondary: "border-edge bg-surface text-fg-primary [a]:hover:bg-surface-hover",
         destructive: "bg-error text-error-fg [a]:hover:bg-error/80",
         outline:
           "border-edge bg-surface text-fg-secondary [a]:hover:bg-chip-hover",
         ghost: "text-fg-secondary hover:bg-chip-hover",
-        link: "text-fg-link underline underline-offset-2 hover:text-fg-primary",
-        // Stoop Tag colours (Figma node 26:14)
+        link: "text-fg-secondary underline underline-offset-2 hover:text-fg-primary",
+        // Stoop feedback colours (Figma Color feedback/*)
         ai: "bg-tag-ai text-tag-ai-fg",
-        checked: "bg-tag-checked text-tag-checked-fg",
-        info: "bg-tag-info text-tag-info-fg",
+        success: "bg-success text-success-fg",
+        info: "bg-info text-info-fg",
         warning: "bg-warning text-warning-fg",
       },
     },

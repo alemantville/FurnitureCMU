@@ -1,29 +1,78 @@
-// Stoop Design System components (Figma file 1UcV9Q72u1nnwHBD1vYlEZ).
+// Stoop Design System 2.0 components (Figma file YJbFzMLLxuJCpdracUCJ2Q).
+
 // Base components
-export { Button, type ButtonProps } from "./button"
-export { LinkButton, type LinkButtonProps } from "./link-button"
-export { IconButton, type IconButtonProps } from "./icon-button"
-export { Chip, type ChipProps } from "./chip"
-export { Tag, type TagProps, type TagType } from "./tag"
+export { Button, SmallButton, type ButtonProps, type SmallButtonProps } from "./button"
+export { IconButton, Shutter, type IconButtonProps, type ShutterProps } from "./icon-button"
+export { Chip, DayPill, type ChipProps, type DayPillProps } from "./chip"
+export {
+  Avatar,
+  PhotoCaption,
+  PhotoPill,
+  PriceTag,
+  StatusLabel,
+  Tag,
+  type AvatarProps,
+  type PhotoPillProps,
+  type StatusLabelProps,
+  type TagProps,
+  type TagTone,
+} from "./tag"
 export { Badge, type BadgeProps } from "./badge"
-export { Pill, type PillProps } from "./pill"
 export { Notice, type NoticeProps } from "./notice"
-export { TypingIndicator, type TypingIndicatorProps } from "./typing-indicator"
-export { SuccessTick } from "./success-tick"
-export { Composer, type ComposerProps } from "./composer"
+export {
+  BoxieMark,
+  ThinkingIndicator,
+  type BoxieMarkProps,
+  type ThinkingIndicatorProps,
+} from "./boxie-mark"
+export { ActionTray, Composer, type ActionTrayProps, type ComposerProps } from "./composer"
 
 // Element components
-export { Background, type BackgroundProps } from "./background"
-export { AssistantMessage, type AssistantMessageProps } from "./assistant-message"
-export { YourReply, type YourReplyProps } from "./your-reply"
-export { Thumbnail, type ThumbnailProps } from "./thumbnail"
-export { PhotoChip, type PhotoChipProps } from "./photo-chip"
-export { FieldRow, type FieldRowProps } from "./field-row"
-export { ListingCard, type ListingCardProps } from "./listing-card"
-export { TopBar, type TopBarProps } from "./top-bar"
-export { SheetSection, type SheetSectionProps } from "./sheet-section"
-export { BottomSheet, type BottomSheetProps } from "./bottom-sheet"
-export { SellerBox, type SellerBoxProps } from "./seller-box"
-export { PriceCollage, type PriceCollageProps } from "./price-collage"
+export {
+  BoxieMessage,
+  Bubble,
+  PhotoRequest,
+  PickerOption,
+  Thumbnail,
+  type BoxieMessageProps,
+  type BubbleProps,
+  type PhotoRequestProps,
+  type PickerOptionProps,
+  type ThumbnailProps,
+} from "./messages"
+export {
+  BoxieOrbit,
+  Celebration,
+  DetailTile,
+  Illustration,
+  ItemCard,
+  ListingPhoto,
+  LiveCard,
+  NotesField,
+  PhotoStage,
+  PriceRange,
+  Stat,
+  type BoxieOrbitProps,
+  type CelebrationProps,
+  type DetailTileProps,
+  type IllustrationName,
+  type ItemCardProps,
+  type ListingPhotoProps,
+  type LiveCardProps,
+  type NotesFieldProps,
+  type PhotoStagePill,
+  type PhotoStageProps,
+  type PriceRangeProps,
+  type StatProps,
+} from "./listing"
+export {
+  BottomNav,
+  Screen,
+  TopBar,
+  type BottomNavProps,
+  type BottomNavTab,
+  type ScreenProps,
+  type TopBarProps,
+} from "./navigation"
 
 export type { IconComponent } from "./types"

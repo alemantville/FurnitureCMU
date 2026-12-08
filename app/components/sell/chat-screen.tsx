@@ -3,81 +3,54 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 
-import { Background, Composer, TopBar } from "@/components/stoop"
+import { Screen, TopBar } from "@/components/stoop"
 import { cn } from "@/lib/utils"
 
-/**
- * One screen of the selling flow. On a phone it fills the screen; from the
- * md breakpoint it is a centred column up to 720 wide on the ground. Type
- * and page margins follow the Responsive tokens (Mobile, then Desktop at md).
- */
-export function SellFrame({
-  className,
-  children,
-}: {
+export type SellScreenProps = {
+  /** The Top bar title. Leave out for no Top bar. */
+  title?: React.ReactNode
+  /** Back (arrow) inside the flow, or Close (x) to leave it. */
+  leading?: "back" | "close"
+  /** Where the leading button goes. */
+  leadingHref?: string
+  /** The scrolling body. */
+  children: React.ReactNode
+  /** The bottom of the screen: a Composer or an Action tray. */
+  dock?: React.ReactNode
+  /** Body classes (padding and gap differ per screen in Figma). */
   className?: string
-  children: React.ReactNode
-}) {
-  return (
-    <Background type="screen" className="flex justify-center">
-      <div className={cn("relative flex h-svh w-full max-w-[720px] flex-col", className)}>
-        {children}
-      </div>
-    </Background>
-  )
-}
-
-export type ChatScreenProps = {
-  /** Where the back button goes. Leave out on the home screen: no back button. */
-  backHref?: string
-  /** The thread: Assistant messages, Your replies, choices. */
-  children: React.ReactNode
-  /** Suggested answers shown above the composer ("Bottom" in Figma). */
-  suggestions?: React.ReactNode
-  /** The composer's placeholder for this step. */
-  placeholder: string
-  /** What the composer's + does (e.g. add photos). */
-  onAttach?: () => void
 }
 
 /**
- * The chat layout shared by screens 01–11 (Figma: Top bar → Thread →
- * Bottom). The thread is bottom-aligned and scrolls; it opens scrolled to
- * the newest message.
+ * One screen of the sell flow (Figma: Screen → Top bar → Body → Composer or
+ * Action tray). The body scrolls; the dock stays at the bottom.
  */
-export function ChatScreen({
-  backHref,
+export function SellScreen({
+  title,
+  leading = "back",
+  leadingHref = "/",
   children,
-  suggestions,
-  placeholder,
-  onAttach,
-}: ChatScreenProps) {
+  dock,
+  className,
+}: SellScreenProps) {
   const router = useRouter()
-  const thread = React.useRef<HTMLDivElement>(null)
-
-  React.useEffect(() => {
-    const el = thread.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [])
-
   return (
-    <SellFrame>
-      <TopBar
-        showBack={backHref !== undefined}
-        onBack={backHref !== undefined ? () => router.push(backHref) : undefined}
-      />
-      <div ref={thread} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 md:px-page">
-        <div className="mt-auto flex flex-col gap-4">{children}</div>
-      </div>
-      <div className="flex flex-col gap-3 px-page pt-2 pb-6">
-        {suggestions ? <div className="flex flex-wrap gap-2">{suggestions}</div> : null}
-        <Composer placeholder={placeholder} onAttach={onAttach} />
-      </div>
-    </SellFrame>
+    <Screen>
+      {title !== undefined ? (
+        <TopBar title={title} leading={leading} onLeading={() => router.push(leadingHref)} />
+      ) : null}
+      <main className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", className)}>{children}</main>
+      {dock}
+    </Screen>
   )
 }
 
-/** Answer chips inside the thread ("Choices" in Figma), wrapped with spacing/sm. */
-export function Choices({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-wrap gap-2">{children}</div>
+/** The Composer’s place at the bottom: 16px from the edges, 26px from the bottom. */
+export function ComposerDock({ children }: { children: React.ReactNode }) {
+  return <div className="shrink-0 px-4 pt-2 pb-[max(26px,env(safe-area-inset-bottom))]">{children}</div>
+}
+
+/** The Action tray’s place at the bottom: 12px from the edges, 18px from the bottom. */
+export function TrayDock({ children }: { children: React.ReactNode }) {
+  return <div className="shrink-0 px-3 pt-2 pb-[max(18px,env(safe-area-inset-bottom))]">{children}</div>
 }

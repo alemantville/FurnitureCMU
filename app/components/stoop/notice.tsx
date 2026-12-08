@@ -1,63 +1,87 @@
 import {
   CheckCircleIcon,
   ExclamationCircleIcon,
-  ExclamationTriangleIcon,
-  LockClosedIcon,
-} from "@heroicons/react/16/solid"
+  InformationCircleIcon,
+  XCircleIcon,
+} from "@heroicons/react/24/solid"
 
 import { cn } from "@/lib/utils"
 
-import type { IconComponent } from "./types"
-
 const notices = {
-  info: { className: "bg-tag-info text-tag-info-fg", Icon: LockClosedIcon },
+  info: {
+    overline: "Info",
+    className: "bg-info",
+    icon: "text-info-icon",
+    title: "text-info-title",
+    body: "text-info-fg",
+    Icon: InformationCircleIcon,
+  },
   success: {
-    className: "bg-tag-checked text-tag-checked-fg",
+    overline: "Done",
+    className: "bg-success",
+    icon: "text-success-icon",
+    title: "text-success-title",
+    body: "text-success-fg",
     Icon: CheckCircleIcon,
   },
   warning: {
-    className: "bg-warning text-warning-fg",
-    Icon: ExclamationTriangleIcon,
+    overline: "Please check",
+    className: "bg-warning",
+    icon: "text-warning-icon",
+    title: "text-warning-title",
+    body: "text-warning-fg",
+    Icon: ExclamationCircleIcon,
   },
-  error: { className: "bg-error text-error-fg", Icon: ExclamationCircleIcon },
+  error: {
+    overline: "Something went wrong",
+    className: "bg-error",
+    icon: "text-error-icon",
+    title: "text-error-title",
+    body: "text-error-fg",
+    Icon: XCircleIcon,
+  },
 } as const
 
-export type NoticeProps = React.ComponentProps<"div"> & {
-  /** Info reassures, Success confirms, Warning asks for a check, Error is the fallback state (PR H-04). */
+export type NoticeProps = Omit<React.ComponentProps<"div">, "title"> & {
+  /**
+   * Info reassures, Success confirms, Warning asks the person to check, Error
+   * is the fallback state (PR H-04) and must offer a way forward in `actions`.
+   */
   type?: keyof typeof notices
+  /** The overline label; defaults to the type’s name. */
+  overline?: React.ReactNode
+  title: React.ReactNode
   showIcon?: boolean
-  /** Swap the default icon (Heroicons Micro 16). */
-  icon?: IconComponent
+  /** Small buttons: a Primary (“Try again”) and/or a Raised one (“Continue anyway”). */
+  actions?: React.ReactNode
 }
 
-/**
- * Stoop Notice (Figma "Notice", node 27:19). A one-line message in the flow.
- * An Error notice must be followed by a Chip or Button that lets the person
- * continue manually (DS-09).
- */
+/** Stoop Notice (Figma "Notice", 28:52). Boxie’s message card. Body goes in `children`. */
 export function Notice({
   type = "info",
+  overline,
+  title,
   showIcon = true,
-  icon,
+  actions,
   className,
   children,
   ...props
 }: NoticeProps) {
-  const { className: tone, Icon: DefaultIcon } = notices[type]
-  const Icon = icon ?? DefaultIcon
+  const tone = notices[type]
   return (
     <div
       data-slot="notice"
       role={type === "error" ? "alert" : "status"}
-      className={cn(
-        "type-label inline-flex w-fit items-center justify-center gap-1.5 rounded-full px-3 py-2",
-        tone,
-        className
-      )}
+      className={cn("flex w-full items-start gap-3 rounded-xl p-3", tone.className, className)}
       {...props}
     >
-      {showIcon ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
-      <span>{children}</span>
+      {showIcon ? <tone.Icon aria-hidden className={cn("size-8 shrink-0", tone.icon)} /> : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className={cn("type-overline", tone.title)}>{overline ?? tone.overline}</p>
+        <p className="type-h6 text-fg-primary">{title}</p>
+        {children ? <div className={cn("type-body-sm", tone.body)}>{children}</div> : null}
+        {actions ? <div className="flex flex-wrap gap-1.5 pt-1.5">{actions}</div> : null}
+      </div>
     </div>
   )
 }

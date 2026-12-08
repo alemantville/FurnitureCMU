@@ -1,6 +1,6 @@
-import { StartScreen } from "@/components/sell/start-screen"
+import { HomeScreen } from "@/components/sell/start-screen"
 
-/** The homepage is the chat: screen 01 Start. */
+/** The homepage is screen 01 Home: Good finds near you. */
 export default function Page() {
-  return <StartScreen />
+  return <HomeScreen />
 }

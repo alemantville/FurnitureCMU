@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Sell an item · Stoop",
-  description: "Flow 1 – Selling an Item, built from the Figma screens with the Stoop Design System.",
+  description: "The sell flow from Stoop Screens 2.0, built with Stoop Design System 2.0.",
 }
 
 export default function SellLayout({ children }: { children: React.ReactNode }) {

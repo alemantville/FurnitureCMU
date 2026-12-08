@@ -1,7 +1,7 @@
 /**
- * Flow 1 – Selling an Item (Figma file LYeyNdKee4QBklrfyCoEdZ, section 1:406).
- * One entry per screen, in order. `note` is the screen's Service note: the
- * external service behind that step.
+ * The sell flow (Figma "Stoop — Screens 2.0", EsFnoSZdWbQBea9Gtfe7oL,
+ * section "Sell flow" 4:909). One entry per screen, in order. `note` is the
+ * screen's Service note: the external service behind that step.
  */
 export type SellScreen = {
   slug: string
@@ -13,120 +13,102 @@ export type SellScreen = {
 
 export const SELL_SCREENS: SellScreen[] = [
   {
-    slug: "01-start",
-    name: "Start",
-    node: "21:957",
+    slug: "01-home",
+    name: "Home",
+    node: "4:910",
     note: {
-      service: "Claude API",
-      text: "Runs the assistant conversation: understands what the seller types and generates the quick-reply chips (Sell an item / Donate an item).",
+      service: "Supabase",
+      text: "Database with PostGIS: finds the items for sale near the person for the Good finds mosaic.",
     },
   },
   {
-    slug: "02-photos",
-    name: "Photos",
-    node: "22:888",
+    slug: "02-chat-with-boxie",
+    name: "Chat with Boxie",
+    node: "4:1018",
+    note: {
+      service: "Claude API",
+      text: "Runs the Boxie conversation: understands what the person types or picks (Sell, Find, Give).",
+    },
+  },
+  {
+    slug: "03-boxie-thinking",
+    name: "Boxie thinking…",
+    node: "4:1083",
+    note: {
+      service: "Claude API",
+      text: "Works out what the person wants to sell from their message, while the Thinking indicator shows (H-02).",
+    },
+  },
+  {
+    slug: "04-add-photos",
+    name: "Sell: add photos",
+    node: "4:1130",
     note: {
       service: "Cloudinary",
       text: "Receives the uploaded photos, converts HEIC to JPEG, compresses them, strips GPS location data and serves them through a CDN.",
     },
   },
   {
-    slug: "03-is-this-it",
-    name: "Is this it?",
-    node: "22:941",
+    slug: "05-camera",
+    name: "Camera",
+    node: "5:320",
     note: {
       service: "Claude API",
-      text: "Vision: looks at the photos and identifies the item, returning title, category and colour as structured data for the listing.",
+      text: "Vision: finds the item in the viewfinder (“Sideboard · found it”) and notes clutter to hide when staging.",
     },
   },
   {
-    slug: "04-any-damage",
-    name: "Any damage?",
-    node: "22:1010",
+    slug: "06-boxie-analyses",
+    name: "Boxie analyses",
+    node: "5:376",
     note: {
       service: "Claude API",
-      text: "Vision: checks the photos for damage and detects that the back of the chair isn't visible yet, so it asks for another photo.",
+      text: "Vision: identifies the item, its colour, materials and condition, and writes the listing as structured data.",
     },
   },
   {
-    slug: "05-back-of-the-chair",
-    name: "Back of the chair",
-    node: "22:1067",
-    note: {
-      service: "Claude API",
-      text: "Vision: analyses the new photo of the back and adds the light marks to the condition description.",
-    },
-  },
-  {
-    slug: "06-price",
-    name: "Price",
-    node: "22:1132",
+    slug: "07-review",
+    name: "Review Boxie’s suggestions",
+    node: "5:435",
     note: {
       service: "Supabase",
-      text: "Database with pgvector + PostGIS: finds visually similar items sold nearby to suggest €45 and build the price collage.",
+      text: "Database with pgvector + PostGIS: finds visually similar items sold nearby to suggest €140 and draw the price range.",
     },
   },
   {
-    slug: "07-lowest-offer",
-    name: "Lowest offer",
-    node: "22:1221",
+    slug: "08-availability",
+    name: "Availability / gone by",
+    node: "6:467",
     note: {
       service: "Supabase",
-      text: "Stores the lowest offer privately on the server. An Edge Function accepts or declines offers, so the AI chat can never reveal it to buyers.",
+      text: "Saves the gone-by date and the days the seller is around, and runs scheduled jobs (pg_cron) to suggest a price drop before the deadline.",
     },
   },
   {
-    slug: "08-your-listing",
-    name: "Your listing",
-    node: "22:1279",
+    slug: "09-time-slots",
+    name: "Time slots",
+    node: "6:596",
+    note: {
+      service: "Supabase",
+      text: "Stores the time slots for each day and makes sure two buyers can’t book the same slot.",
+    },
+  },
+  {
+    slug: "10-preview",
+    name: "Preview + upload",
+    node: "6:702",
     note: {
       service: "Google Maps Geocoding API",
-      text: "Turns the seller's location into a neighbourhood name (Gràcia, Barcelona), so buyers see the area but never the exact address.",
+      text: "Turns the seller’s location into a neighbourhood name (Estrela, Lisbon), so buyers see the area but never the exact address.",
     },
   },
   {
-    slug: "09-sell-by",
-    name: "Sell by",
-    node: "22:1428",
-    note: {
-      service: "Supabase",
-      text: "Saves the sell-by date and runs scheduled jobs (pg_cron) to remind the seller or suggest a price drop before the deadline.",
-    },
-  },
-  {
-    slug: "10-collection-days",
-    name: "Collection days",
-    node: "22:1483",
-    note: {
-      service: "Supabase",
-      text: "Stores the days the seller is available for buyers to collect the item.",
-    },
-  },
-  {
-    slug: "11-collection-times",
-    name: "Collection times",
-    node: "22:1590",
-    note: {
-      service: "Supabase",
-      text: "Stores the time slots for each day and makes sure two buyers can't book the same slot.",
-    },
-  },
-  {
-    slug: "12-preview",
-    name: "Preview",
-    node: "23:1069",
-    note: {
-      service: "Cloudinary",
-      text: "Crops and enhances the hero photo so the preview shows the item exactly as buyers will see it.",
-    },
-  },
-  {
-    slug: "13-item-live",
-    name: "Item live",
-    node: "23:1204",
+    slug: "11-item-uploaded",
+    name: "Item uploaded!",
+    node: "6:779",
     note: {
       service: "OneSignal",
-      text: "Sends push notifications to buyers nearby when the item goes live, and to the seller when offers arrive or it sells.",
+      text: "Sends push notifications to neighbours looking for storage when the item goes live, and to the seller when offers arrive.",
     },
   },
 ]
@@ -137,5 +119,11 @@ export function sellHref(n: number) {
   return screen && n > 1 ? `/sell/${screen.slug}` : "/"
 }
 
-/** The seller's item photo, used across the flow. */
-export const ITEM_PHOTO = "/sell/item-photo.jpg"
+/** The seller's item: the sage sideboard, used across the flow. */
+export const ITEM = {
+  photo: "/sell/sideboard.jpg",
+  alt: "A sage green sideboard with brass handles in a bright hallway",
+  name: "Sage sideboard",
+  title: "Sage sideboard, brass handles",
+  price: 140,
+} as const

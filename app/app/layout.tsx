@@ -1,13 +1,13 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google"
+import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-// Stoop's one family (Figma text styles: Regular 400 → Bold 700)
-const fontSans = Plus_Jakarta_Sans({
+// Stoop's one family: Inter (Figma font/family/sans; Regular 400 → Bold 700)
+const fontSans = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
@@ -20,7 +20,7 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Stoop",
-  description: "Stoop Design System components, built on shadcn/ui",
+  description: "Stoop, built with Stoop Design System 2.0 on shadcn/ui",
 }
 
 export default function RootLayout({

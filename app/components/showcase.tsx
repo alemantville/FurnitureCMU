@@ -2,14 +2,9 @@
 
 import * as React from "react"
 import { useTheme } from "next-themes"
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  PhotoIcon as PhotoMiniIcon,
-  PlusIcon,
-} from "@heroicons/react/20/solid"
-import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/16/solid"
-import { PhotoIcon } from "@heroicons/react/24/outline"
+import { ArrowRightIcon, CheckIcon } from "@heroicons/react/20/solid"
+import { MapPinIcon } from "@heroicons/react/16/solid"
+import { ArrowLeftIcon, CameraIcon, HeartIcon, PlusIcon } from "@heroicons/react/24/outline"
 
 import { Button as UIButton } from "@/components/ui/button"
 import {
@@ -42,30 +37,40 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
-  AssistantMessage,
-  Background,
+  ActionTray,
+  Avatar,
   Badge,
-  BottomSheet,
+  BottomNav,
+  BoxieMark,
+  BoxieMessage,
+  Bubble,
   Button,
   Chip,
   Composer,
-  FieldRow,
+  DayPill,
+  DetailTile,
   IconButton,
-  LinkButton,
-  ListingCard,
+  ItemCard,
+  ListingPhoto,
+  LiveCard,
   Notice,
-  PhotoChip,
-  Pill,
-  SellerBox,
-  SheetSection,
-  SuccessTick,
+  PhotoCaption,
+  PhotoPill,
+  PhotoRequest,
+  PickerOption,
+  PriceRange,
+  PriceTag,
+  Shutter,
+  SmallButton,
+  Stat,
+  StatusLabel,
   Tag,
+  ThinkingIndicator,
   Thumbnail,
   TopBar,
-  TypingIndicator,
-  YourReply,
-  PriceCollage,
 } from "@/components/stoop"
+
+const PHOTO = "/sell/sideboard.jpg"
 
 /* ---------------------------------------------------------------- layout */
 
@@ -103,7 +108,7 @@ function Panel({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-edge-subtle bg-surface p-card shadow-card">
+    <div className="flex flex-col gap-3 rounded-xl border border-edge-subtle bg-raised p-card">
       <div className="flex flex-col gap-0.5">
         <h3 className="type-h6 text-fg-primary">{title}</h3>
         {note ? <p className="type-body-sm text-fg-secondary">{note}</p> : null}
@@ -127,100 +132,60 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 const colorGroups: { name: string; tokens: string[] }[] = [
   {
     name: "Text",
-    tokens: [
-      "text-primary",
-      "text-secondary",
-      "text-tertiary",
-      "text-note",
-      "text-link",
-      "text-on-ink",
-      "text-on-photo",
-      "text-disabled",
-    ],
+    tokens: ["fg-primary", "fg-secondary", "fg-tertiary", "fg-accent", "fg-on-ink", "fg-on-tile", "fg-on-photo", "fg-disabled"],
   },
   {
     name: "Backgrounds",
-    tokens: [
-      "bg-page",
-      "bg-surface",
-      "bg-bubble",
-      "bg-chip",
-      "bg-chip-hover",
-      "bg-chip-soft",
-      "bg-plus",
-      "bg-tile",
-      "bg-disabled",
-    ],
+    tokens: ["page", "surface", "surface-hover", "raised", "bubble", "chip-soft", "chip-hover", "chip-selected", "inverse", "disabled", "accent-soft"],
   },
   {
-    name: "Actions, glass and borders",
-    tokens: [
-      "action-primary",
-      "action-primary-hover",
-      "action-primary-disabled",
-      "glass-fill",
-      "glass-edge",
-      "glass-dark",
-      "border-subtle",
-      "border-default",
-      "border-outline",
-      "border-focus",
-    ],
+    name: "Tiles",
+    tokens: ["tile-sky", "tile-blush", "tile-peach", "tile-apricot", "tile-butter", "tile-lime", "tile-sage", "tile-mint", "tile-lavender", "tile-sand", "tile-olive"],
+  },
+  {
+    name: "Actions and borders",
+    tokens: ["action", "action-hover", "action-disabled", "edge", "edge-subtle", "edge-outline", "edge-selected", "edge-focus", "glass", "glass-dark"],
   },
   {
     name: "Tags and feedback",
-    tokens: [
-      "tag-ai-bg",
-      "tag-ai-text",
-      "tag-checked-bg",
-      "tag-checked-text",
-      "tag-info-bg",
-      "tag-info-text",
-      "feedback-warning-bg",
-      "feedback-warning-text",
-      "feedback-error-bg",
-      "feedback-error-text",
-    ],
+    tokens: ["tag-ai", "tag-ai-fg", "info", "info-icon", "success", "success-icon", "warning", "warning-icon", "error", "error-icon"],
   },
 ]
 
 const typeStyles = [
-  ["type-h1", "Heading/H1", "Price it right"],
-  ["type-h2", "Heading/H2", "Your listing is live"],
-  ["type-h3", "Heading/H3", "Oak armchair"],
-  ["type-h4", "Heading/H4", "€40"],
-  ["type-h5", "Heading/H5", "What condition is it in?"],
-  ["type-h6", "Heading/H6", "Small heading"],
-  ["type-body-xl", "Body/XLarge", "Great choice. Add a photo of the item."],
-  ["type-body-lg", "Body/Large", "Sell an item"],
-  ["type-body-md", "Body/Medium", "Solid oak frame with linen cushions."],
-  ["type-body-sm", "Body/Small", "Condition"],
-  ["type-label", "Label", "Only you can see the price floor."],
-  ["type-caption", "Caption", "1 photo"],
-  ["type-overline", "Overline", "Description"],
-  ["type-tag", "Tag", "Edited by you"],
-  ["type-button-lg", "Button/Large", "Publish listing"],
-  ["type-button-sm", "Button/Small", "Send"],
+  ["type-h1", "Heading/H1", "Good finds"],
+  ["type-h2", "Heading/H2", "Your sideboard is live!"],
+  ["type-h3", "Heading/H3", "What do you want to do?"],
+  ["type-h4", "Heading/H4", "Sage sideboard, brass handles"],
+  ["type-h5", "Heading/H5", "Boxie"],
+  ["type-h6", "Heading/H6", "Sell an item"],
+  ["type-body-xl", "Body/XLarge", "Here’s my read. Tap anything to change it."],
+  ["type-body-lg", "Body/Large", "Sell something"],
+  ["type-body-md", "Body/Medium", "Take 2–3 angles. Boxie does the rest."],
+  ["type-body-sm", "Body/Small", "Hand-painted, solid and roomy."],
+  ["type-label-lg", "Label/Large", "Storage › Sideboards"],
+  ["type-label-sm", "Label/Small", "7 details ready to go"],
+  ["type-caption", "Caption", "Category"],
+  ["type-overline", "Overline", "I’m around on"],
+  ["type-tag", "Tag", "Live on Stoop"],
+  ["type-button-lg", "Button/Large", "Back to home"],
+  ["type-button-sm", "Button/Small", "Confirm"],
+  ["type-wordmark", "Wordmark", "Stoop."],
 ] as const
 
 const radii = [
-  ["rounded-xs", "radius/xs · 4"],
-  ["rounded-sm", "radius/sm · 8"],
-  ["rounded-md", "radius/md · 12"],
-  ["rounded-lg", "radius/lg · 16"],
-  ["rounded-xl", "radius/xl · 20"],
-  ["rounded-2xl", "radius/2xl · 24"],
-  ["rounded-3xl", "radius/3xl · 40"],
-  ["rounded-full", "radius/full"],
+  ["rounded-xs", "xs · 4"],
+  ["rounded-sm", "sm · 8"],
+  ["rounded-md", "md · 12"],
+  ["rounded-lg", "lg · 16"],
+  ["rounded-xl", "xl · 20"],
+  ["rounded-2xl", "2xl · 24"],
+  ["rounded-3xl", "3xl · 28"],
+  ["rounded-4xl", "4xl · 44"],
+  ["rounded-full", "full"],
 ] as const
 
-const shadows = [
-  ["shadow-chip", "shadow/chip"],
-  ["shadow-bubble", "shadow/bubble"],
-  ["shadow-card", "shadow/card"],
-  ["shadow-button", "shadow/button"],
-  ["shadow-phone", "shadow/phone"],
-] as const
+const shadows = ["shadow-composer", "shadow-dock", "shadow-card", "shadow-photo", "shadow-toast", "shadow-knob"] as const
 
 function Foundations() {
   return (
@@ -231,54 +196,41 @@ function Foundations() {
             {group.tokens.map((token) => (
               <div key={token} className="flex items-center gap-2">
                 <span
-                  className="size-9 shrink-0 rounded-md border border-edge"
-                  style={{ background: `var(--${token})` }}
+                  className="size-8 shrink-0 rounded-sm border border-edge-subtle"
+                  style={{ background: `var(--color-${token})` }}
                 />
-                <code className="type-caption break-all text-fg-secondary">
-                  {token.replace(/^(text|bg|action|glass|border|tag|feedback)-/, "$1/").replace(/^tag\/(ai|checked|info)-/, "tag/$1/").replace(/^feedback\/(warning|error)-/, "feedback/$1/")}
-                </code>
+                <span className="type-caption truncate text-fg-secondary">{token}</span>
               </div>
             ))}
           </Panel>
         ))}
       </div>
-
-      <Panel title="Text styles" note="Plus Jakarta Sans. Sizes switch from Mobile to Desktop at the md breakpoint.">
-        <div className="flex flex-col">
-          {typeStyles.map(([cls, name, sample]) => (
-            <div key={cls} className="flex flex-col gap-1 border-t border-edge-subtle py-2 first:border-t-0 md:flex-row md:items-baseline md:gap-6">
-              <code className="type-caption w-40 shrink-0 text-fg-secondary">{name}</code>
-              <p className={`${cls} text-fg-primary`}>{sample}</p>
-            </div>
-          ))}
-        </div>
+      <Panel title="Text styles" note="Inter. Sizes switch from Mobile to Desktop at the md breakpoint.">
+        {typeStyles.map(([cls, name, sample]) => (
+          <Row key={cls} label={name}>
+            <span className={`${cls} text-fg-primary`}>{sample}</span>
+          </Row>
+        ))}
       </Panel>
-
       <div className="grid gap-gutter lg:grid-cols-2">
         <Panel title="Radius" className="flex flex-wrap gap-4">
           {radii.map(([cls, name]) => (
-            <div key={cls} className="flex flex-col items-center gap-2">
-              <span className={`${cls} size-16 border border-edge bg-tile`} />
-              <code className="type-caption text-fg-secondary">{name}</code>
+            <div key={cls} className="flex flex-col items-center gap-1">
+              <span className={`size-14 border border-edge bg-surface ${cls}`} />
+              <span className="type-caption text-fg-secondary">{name}</span>
             </div>
           ))}
         </Panel>
-        <Panel title="Effects" className="flex flex-wrap gap-6 bg-page p-4">
-          {shadows.map(([cls, name]) => (
-            <div key={cls} className="flex flex-col items-center gap-3">
-              <span className={`${cls} size-16 rounded-lg bg-surface`} />
-              <code className="type-caption text-fg-secondary">{name}</code>
+        <Panel title="Effects" className="flex flex-wrap gap-6 rounded-lg bg-page p-4">
+          {shadows.map((cls) => (
+            <div key={cls} className="flex flex-col items-center gap-2">
+              <span className={`size-14 rounded-lg bg-raised ${cls}`} />
+              <span className="type-caption text-fg-secondary">{cls.replace("shadow-", "")}</span>
             </div>
           ))}
-          <div className="flex flex-col items-center gap-3">
-            <span className="focus-ring size-16 overflow-clip rounded-lg bg-surface" />
-            <code className="type-caption text-fg-secondary">focus/ring</code>
-          </div>
-          <div className="flex flex-col items-center gap-3">
-            <span className="bg-ground relative size-16 overflow-clip rounded-lg">
-              <span className="glass absolute inset-3 rounded-md" />
-            </span>
-            <code className="type-caption text-fg-secondary">blur/glass</code>
+          <div className="flex flex-col items-center gap-2">
+            <span className="size-14 rounded-lg bg-raised focus-ring" />
+            <span className="type-caption text-fg-secondary">focus</span>
           </div>
         </Panel>
       </div>
@@ -286,252 +238,164 @@ function Foundations() {
   )
 }
 
-/* -------------------------------------------------------- base components */
+/* ------------------------------------------------------- base components */
 
 function BaseComponents() {
-  const [answer, setAnswer] = React.useState("Good")
+  const [chip, setChip] = React.useState("This weekend")
+  const [day, setDay] = React.useState("21")
   return (
     <Section id="base" eyebrow="Base components" title="Buttons, chips, tags and feedback">
       <Panel title="Button" note="One Primary per screen. Hover and focus (Tab to it) are live states.">
-        <Row label="Primary · Large">
-          <Button>Publish listing</Button>
-          <Button icon={ArrowRightIcon}>Publish listing</Button>
-          <Button disabled>Publish listing</Button>
+        <Row label="Large">
+          <Button>Back to home</Button>
+          <Button variant="secondary">View post</Button>
+          <Button variant="soft">Next</Button>
+          <Button disabled>Disabled</Button>
         </Row>
-        <Row label="Primary · Medium">
-          <Button size="medium">Publish listing</Button>
-          <Button size="medium" disabled>
-            Publish listing
-          </Button>
+        <Row label="Medium, with icons">
+          <Button size="medium" icon={CheckIcon}>Confirm</Button>
+          <Button size="medium" trailingIcon={ArrowRightIcon}>Pick times</Button>
+          <Button size="medium" variant="secondary">Gallery</Button>
         </Row>
-        <Row label="Secondary · Large">
-          <Button variant="secondary">Save as draft</Button>
-          <Button variant="secondary" icon={PlusIcon}>
-            Add details
-          </Button>
-          <Button variant="secondary" disabled>
-            Save as draft
-          </Button>
-        </Row>
-        <Row label="Secondary · Medium">
-          <Button variant="secondary" size="medium">
-            Save as draft
-          </Button>
-          <Button variant="secondary" size="medium" disabled>
-            Save as draft
-          </Button>
-        </Row>
-        <Row label="Link button">
-          <LinkButton>Change</LinkButton>
+        <Row label="Small">
+          <SmallButton>Edit</SmallButton>
+          <SmallButton variant="raised">Edit</SmallButton>
         </Row>
         <Row label="Icon button">
-          <div className="flex gap-3 rounded-lg bg-tile p-2">
-            <IconButton icon={ArrowLeftIcon} label="Back" />
-            <IconButton icon={ArrowLeftIcon} label="Back" disabled />
-          </div>
-          <IconButton variant="soft" icon={PlusIcon} label="Add a photo" />
-          <IconButton variant="soft" icon={PlusIcon} label="Add a photo" disabled />
+          <IconButton icon={PlusIcon} label="Add" />
+          <IconButton variant="soft" icon={ArrowLeftIcon} label="Back" />
+          <IconButton variant="outline" icon={PlusIcon} label="Attach" />
+          <IconButton variant="raised" icon={HeartIcon} label="Save" />
+          <IconButton variant="plain" icon={CameraIcon} label="Camera" />
+          <IconButton size="small" variant="soft" icon={PlusIcon} label="Add" />
+          <IconButton size="large" icon={ArrowRightIcon} label="Next" />
+          <Shutter aria-label="Take photo" />
         </Row>
       </Panel>
-
-      <Panel title="Chip" note="Click to select. Selected chips are ink and expose aria-pressed.">
-        <Row label="Default">
-          {["Like new", "Good", "Fair"].map((label) => (
-            <Chip key={label} selected={answer === label} onClick={() => setAnswer(label)}>
-              {label}
-            </Chip>
-          ))}
-          <Chip hint="€40">Keep my price</Chip>
-          <Chip icon={PhotoMiniIcon}>Add photo</Chip>
-        </Row>
-        <Row label="Soft">
-          <Chip variant="soft">Give it away for free</Chip>
-          <Chip variant="soft" selected>
-            Give it away for free
-          </Chip>
-        </Row>
-      </Panel>
-
       <div className="grid gap-gutter lg:grid-cols-2">
-        <Panel title="Tag, Badge and Pill">
-          <Row label="Tag">
-            <Tag type="ai" />
-            <Tag type="checked" />
-            <Tag type="edited" />
-          </Row>
-          <Row label="Tag · icon">
-            <Tag type="ai" showIcon />
-            <Tag type="checked" showIcon />
-            <Tag type="edited" showIcon />
-          </Row>
-          <Row label="Badge">
-            <Badge>New</Badge>
-            <Badge>Live</Badge>
-            <Badge>3</Badge>
-          </Row>
-          <Row label="Pill">
-            <Pill icon={ChatBubbleLeftEllipsisIcon}>Draft listing</Pill>
-          </Row>
+        <Panel title="Chip and Day pill" note="Click to select." className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-1.5">
+            {["ASAP", "This weekend", "Before I move", "No rush"].map((c) => (
+              <Chip key={c} size="medium" selected={chip === c} onClick={() => setChip(c)}>
+                {c}
+              </Chip>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Chip size="large">Morning · 9–12</Chip>
+            <Chip size="large" selected>Lunch · 12–15</Chip>
+            <Chip variant="soft" size="medium">Any time</Chip>
+            <Chip variant="soft" size="medium" active>Active</Chip>
+          </div>
+          <div className="flex gap-2">
+            {["19", "20", "21", "22"].map((d, i) => (
+              <DayPill key={d} day={["T", "F", "S", "S"][i]} date={d} selected={day === d} dot={d === "20"} onClick={() => setDay(d)} />
+            ))}
+          </div>
         </Panel>
-
-        <Panel title="Feedback">
-          <Row label="Notice">
-            <div className="flex flex-col items-start gap-2">
-              <Notice type="info">Only you can see the price floor.</Notice>
-              <Notice type="success">Your listing is live.</Notice>
-              <Notice type="warning">I&apos;m not sure about the colour. Please check.</Notice>
-              <Notice type="error">I couldn&apos;t read that photo.</Notice>
-              <div className="flex flex-wrap gap-2">
-                <Chip variant="soft">Fill it in myself</Chip>
-                <Chip variant="soft">Try another photo</Chip>
-              </div>
-            </div>
-          </Row>
-          <Row label="Typing indicator">
-            <TypingIndicator />
-            <TypingIndicator step={1} />
-            <TypingIndicator step={2} />
-            <TypingIndicator step={3} />
-          </Row>
-          <Row label="Success tick">
-            <SuccessTick />
-          </Row>
+        <Panel title="Tag, Badge and labels" className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-2">
+            <Tag tone="boxie">Boxie</Tag>
+            <Tag tone="mint" icon={MapPinIcon}>Estrela, Lisbon</Tag>
+            <Tag tone="butter">Sideboards</Tag>
+            <Tag tone="lavender">Good condition</Tag>
+            <Tag tone="sky">Sky</Tag>
+            <Tag tone="blush">Blush</Tag>
+            <Tag tone="peach">Peach</Tag>
+            <Tag tone="sage">Sage</Tag>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge>Badge</Badge>
+            <PriceTag>€140</PriceTag>
+            <StatusLabel>Live</StatusLabel>
+            <Avatar initial="M" />
+            <Avatar initial="J" tone="sky" />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-inverse p-3">
+            <PhotoPill dot="success">Sideboard · found it</PhotoPill>
+            <PhotoPill swatch="#c8ccb2">Sage green</PhotoPill>
+            <PhotoCaption>I’ll hide the basket and umbrellas</PhotoCaption>
+          </div>
         </Panel>
       </div>
-
-      <Panel title="Composer" note="Empty, Typing and Disabled follow from the text and disabled prop." className="flex max-w-md flex-col gap-4 rounded-lg bg-ground p-4">
-        <Composer />
-        <Composer defaultValue="It's in good shape" />
-        <Composer disabled />
-      </Panel>
+      <div className="grid gap-gutter lg:grid-cols-2">
+        <Panel title="Notice" className="flex flex-col gap-3">
+          <Notice type="info" title="Nothing is public yet">You can still change anything.</Notice>
+          <Notice type="success" title="Your sideboard is live">Buyers nearby can see it.</Notice>
+          <Notice type="warning" title="Small chip on top">Shown in photo 3.</Notice>
+          <Notice type="error" title="Upload failed">Check your connection and try again.</Notice>
+        </Panel>
+        <Panel title="Boxie, Composer and Action tray" className="flex flex-col gap-4 rounded-lg bg-page p-4">
+          <div className="flex items-center gap-6">
+            <BoxieMark size="large" />
+            <BoxieMark size="large" thinking />
+            <ThinkingIndicator />
+          </div>
+          <Composer />
+          <Composer ready />
+          <Composer disabled />
+          <ActionTray hint="7 details ready to go" action="Confirm" actionIcon={CheckIcon} />
+        </Panel>
+      </div>
     </Section>
   )
 }
 
-/* ----------------------------------------------------- element components */
-
-const details = [
-  { label: "Category", value: "Armchairs", tag: "checked" as const },
-  { label: "Colour", value: "Natural oak", tag: "ai" as const },
-  { label: "Condition", value: "Good", tag: "checked" as const },
-  { label: "Location", value: "Leith, Edinburgh", tag: "edited" as const },
-]
+/* ---------------------------------------------------- element components */
 
 function ElementComponents() {
   return (
-    <Section id="elements" eyebrow="Element components" title="Messages, listing and sheets">
+    <Section id="elements" eyebrow="Element components" title="Messages and listing">
       <div className="grid gap-gutter lg:grid-cols-2">
-        <Panel title="Messages" className="flex flex-col gap-5">
-          <AssistantMessage state="earlier" sub="A clear photo in daylight works best.">
-            Great choice. Add a photo of the item and I&apos;ll fill in the details.
-          </AssistantMessage>
-          <YourReply>Sell an item</YourReply>
-          <YourReply type="photos" showChange />
-          <AssistantMessage sub="You can change anything before it goes live.">
-            Here&apos;s your draft listing.
-          </AssistantMessage>
-          <YourReply showChange>It&apos;s in good shape</YourReply>
+        <Panel title="Messages" className="flex flex-col gap-4 rounded-lg bg-page p-4">
+          <Bubble className="self-end">I want to sell my green sideboard</Bubble>
+          <BoxieMessage sub="I’ll make sure two buyers never book the same slot.">
+            Which times suit you on those days?
+          </BoxieMessage>
+          <BoxieMessage state="earlier">An earlier message keeps its place without the avatar.</BoxieMessage>
+          <Bubble sender="them" className="self-start">Is it still available?</Bubble>
         </Panel>
-
-        <Panel title="Thumbnail and Photo chip" className="flex flex-col gap-5">
-          <Row label="Thumbnail">
+        <Panel title="Picker option" className="flex flex-col gap-2 rounded-lg bg-page p-4">
+          <PickerOption tone="sell">Sell something</PickerOption>
+          <PickerOption tone="find">Find something</PickerOption>
+          <PickerOption tone="give" variant="card" sub="Neighbours can collect it">
+            Give something away
+          </PickerOption>
+        </Panel>
+        <Panel title="Photo request and thumbnails" className="flex flex-col gap-4">
+          <PhotoRequest />
+          <div className="flex items-center gap-3">
+            <Thumbnail src={PHOTO} alt="" />
+            <Thumbnail size="small" src={PHOTO} alt="" />
             <Thumbnail />
-            <Thumbnail size="small" />
-            <Thumbnail type="empty" />
-            <Thumbnail type="empty" size="small" />
-          </Row>
-          <Row label="Photo chip">
-            <PhotoChip>Take a photo</PhotoChip>
-            <PhotoChip icon={PhotoIcon}>Choose from library</PhotoChip>
-          </Row>
-        </Panel>
-      </div>
-
-      <div className="grid gap-gutter lg:grid-cols-2">
-        <Panel title="Listing card" className="max-w-[350px]">
-          <ListingCard
-            title="Oak armchair"
-            price="€40"
-            description="Solid oak frame with linen cushions. A few light marks on the arms."
-            photoCount="1 photo"
-            details={details}
-          />
-        </Panel>
-        <Panel title="Price collage" className="max-w-[350px]">
-          <PriceCollage low="€35" high="€55" />
-        </Panel>
-        <Panel title="Field row" className="flex flex-col gap-2">
-          {details.map((row) => (
-            <FieldRow key={row.label} {...row} />
-          ))}
-          <FieldRow label="Price floor" value="€35" />
-        </Panel>
-      </div>
-
-      <div className="grid gap-gutter lg:grid-cols-2">
-        <Panel title="Top bar" className="flex flex-col gap-2 rounded-lg bg-tile">
-          <TopBar pill={<Pill icon={ChatBubbleLeftEllipsisIcon}>Draft listing</Pill>} />
-          <TopBar type="over-photo" title="Preview" />
-          <TopBar type="title" title="Preview" badge="Live" />
-        </Panel>
-        <Panel title="Bottom sheet and Seller box" className="flex max-w-[358px] flex-col gap-4">
-          <BottomSheet>
-            <SheetSection type="title" title="Oak armchair" price="€40" priceNote="Open to offers" showDivider={false} />
-            <SheetSection type="text" heading="Description">
-              Solid oak frame with linen cushions. A few light marks on the arms; otherwise like new.
-            </SheetSection>
-            <SheetSection type="details" heading="Details">
-              <FieldRow label="Category" value="Armchairs" />
-              <FieldRow label="Colour" value="Natural oak" />
-              <FieldRow label="Condition" value="Good" />
-            </SheetSection>
-          </BottomSheet>
-          <SellerBox>
-            <FieldRow label="Sell by" value="Within two weeks" />
-            <FieldRow label="Collection" value="Weekday evenings" />
-            <FieldRow label="Offers" value="From €35, I counter lower ones" />
-          </SellerBox>
-        </Panel>
-      </div>
-    </Section>
-  )
-}
-
-/* ------------------------------------------------------------ phone demo */
-
-function PhoneDemo() {
-  const [replies, setReplies] = React.useState<string[]>([])
-  const [picked, setPicked] = React.useState<string | null>(null)
-  return (
-    <Section id="background" eyebrow="Background" title="A screen, assembled">
-      <div className="flex justify-center overflow-x-auto py-4">
-        <Background type="phone" className="flex flex-col">
-          <TopBar pill={<Pill icon={ChatBubbleLeftEllipsisIcon}>Draft listing</Pill>} />
-          <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-page pt-4 pb-4">
-            <AssistantMessage state="earlier">What would you like to do?</AssistantMessage>
-            <YourReply>Sell an item</YourReply>
-            <AssistantMessage sub="This helps buyers trust the listing.">
-              What condition is your armchair in?
-            </AssistantMessage>
-            <div className="flex flex-wrap gap-2">
-              {["Like new", "Good", "Fair"].map((label) => (
-                <Chip key={label} selected={picked === label} onClick={() => setPicked(label)}>
-                  {label}
-                </Chip>
-              ))}
-              <Chip variant="soft">I&apos;m not sure</Chip>
-            </div>
-            {replies.map((text, i) => (
-              <YourReply key={i} showChange={i === replies.length - 1}>
-                {text}
-              </YourReply>
-            ))}
-            {replies.length ? <TypingIndicator /> : null}
           </div>
-          <div className="px-page pb-6">
-            <Composer onSend={(text) => setReplies((r) => [...r, text])} />
+        </Panel>
+        <Panel title="Listing details" className="flex flex-col gap-4">
+          <div className="flex gap-2">
+            <DetailTile label="Category" value="Storage › Sideboards" />
+            <DetailTile type="meter" label="Condition · Good" level={3} />
           </div>
-        </Background>
+          <PriceRange price={140} low={120} high={160} sales={[125, 132, 137, 146, 155]} />
+          <div className="flex gap-4">
+            <Stat label="Asking" value="€140" unit="· open to offers" />
+            <Stat label="Pickup" value="Sat 12–15" unit="· Sun 12–18" />
+          </div>
+        </Panel>
+        <Panel title="Item card, listing photo and live card" className="flex flex-wrap items-start gap-4">
+          <div className="grid h-[165px] w-[346px] grid-cols-3 gap-1 overflow-hidden rounded-2xl">
+            <ItemCard tile="bg-tile-sky" price="€34" src="/sell/wicker-chair.jpg" alt="" />
+            <ItemCard tile="bg-tile-lavender" price="€23" illustration="cabinet" />
+            <ItemCard tile="bg-tile-mint" price="€300" src="/sell/desk.jpg" alt="" />
+          </div>
+          <ListingPhoto src={PHOTO} alt="" index="01 / 03" caption="STAGED BY BOXIE" className="w-[350px]" />
+          <LiveCard src={PHOTO} alt="" name="Sage sideboard" price="€140" />
+        </Panel>
+        <Panel title="Top bar and Bottom nav" className="flex flex-col gap-2 rounded-lg bg-page">
+          <TopBar type="home" initial="M" />
+          <TopBar title="Sell an item" />
+          <TopBar title="Boxie" leading="close" />
+          <BottomNav active="home" />
+        </Panel>
       </div>
     </Section>
   )
@@ -662,28 +526,27 @@ const nav = [
   ["foundations", "Tokens"],
   ["base", "Base"],
   ["elements", "Elements"],
-  ["background", "Screen"],
   ["shadcn", "shadcn"],
 ] as const
 
 export function Showcase() {
   return (
-    <Background>
+    <div className="min-h-dvh bg-page">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-section px-page py-section">
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-2">
-            <p className="type-overline text-fg-secondary">Stoop Design System</p>
+            <p className="type-overline text-fg-secondary">Stoop Design System 2.0</p>
             <h1 className="type-h1 text-fg-primary">Components</h1>
             <p className="type-body-lg max-w-xl text-fg-secondary">
-              Every component from the Stoop Figma file, built on shadcn/ui and bound to the same
-              tokens. Press <kbd className="type-label">d</kbd> to flip Light and Dark.
+              Every component from the Stoop 2.0 Figma file, built on shadcn/ui and bound to the same
+              tokens. Press <kbd className="type-label-sm">d</kbd> to flip Light and Dark.
             </p>
           </div>
           <ThemeSwitch />
         </header>
         <nav className="flex flex-wrap gap-2" aria-label="Sections">
           {nav.map(([id, label]) => (
-            <Chip key={id} render={<a href={`#${id}`} />} nativeButton={false}>
+            <Chip key={id} size="medium" render={<a href={`#${id}`} />} nativeButton={false}>
               {label}
             </Chip>
           ))}
@@ -691,9 +554,8 @@ export function Showcase() {
         <Foundations />
         <BaseComponents />
         <ElementComponents />
-        <PhoneDemo />
         <ShadcnThemed />
       </div>
-    </Background>
+    </div>
   )
 }
